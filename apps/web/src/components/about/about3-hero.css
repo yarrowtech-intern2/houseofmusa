@@ -2122,13 +2122,14 @@
 }
 
 .about-footer__wordmark {
-  font-size: clamp(4rem, 18vw, 15rem);
+  font-size: clamp(2.6rem, 11vw, 10rem);
   font-weight: 900;
-  line-height: 0.82;
+  line-height: 0.92;
   letter-spacing: -0.11em;
   text-transform: uppercase;
   color: var(--about-ink);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .about-footer__meta {
@@ -2170,11 +2171,6 @@
   .about-footer__grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
-  }
-
-  .about-footer__wordmark {
-    white-space: normal;
-    line-height: 0.9;
   }
 
   .about-footer__meta {

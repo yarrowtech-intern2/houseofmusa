@@ -39,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
         { url: "/logo/icon-dark.png", media: "(prefers-color-scheme: light)" },
         { url: "/logo/icon-light.png", media: "(prefers-color-scheme: dark)" },
       ],
+      shortcut: "/favicon/favicon.ico",
     },
   };
 }
