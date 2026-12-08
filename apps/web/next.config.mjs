@@ -9,3 +9,4 @@ const nextConfig = {
 };
 
 export default nextConfig;
+// redeploy marker: 2026-12-08
