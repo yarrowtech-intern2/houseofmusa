@@ -6,16 +6,25 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useIsTouchDevice } from "@/hooks/useIsTouchDevice";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const reducedMotion = useReducedMotion();
+  // Lenis re-implements wheel-driven scroll easing for desktop trackpads/
+  // mice; touch devices already get smooth, native momentum scrolling from
+  // the OS, so Lenis buys nothing there and only adds its own permanent
+  // gsap.ticker-driven rAF loop running alongside the home route's WebGL
+  // frame loop - on mobile that's a second piece of per-frame JS competing
+  // for the same budget, felt as extra scroll jank on top of an already
+  // GPU-heavy page.
+  const isTouch = useIsTouchDevice();
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    if (reducedMotion || pathname === "/about") return;
+    if (reducedMotion || isTouch || pathname === "/about") return;
 
     const lenis = new Lenis({
       duration: 1.2,
@@ -37,7 +46,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [pathname, reducedMotion]);
+  }, [pathname, reducedMotion, isTouch]);
 
   useEffect(() => {
     // The (site) layout — and this Lenis instance — persists across
