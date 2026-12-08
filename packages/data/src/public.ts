@@ -88,6 +88,7 @@ export async function getPublicSettings(db: Db): Promise<SiteSettings> {
     contactDetails: byKey.get("contact-details") as SiteSettings["contactDetails"],
     galleryFrames: byKey.get("gallery-frames") as SiteSettings["galleryFrames"],
     seo: byKey.get("seo") as SiteSettings["seo"],
+    meadowScene: byKey.get("meadow-scene") as SiteSettings["meadowScene"],
   };
 }
 

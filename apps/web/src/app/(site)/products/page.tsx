@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { PaginatedResult, Product } from "@hausofmusa/types";
 import { ProductsExplorer } from "@/components/products/ProductsExplorer";
-import { RevealText } from "@/components/motion/RevealText";
 import { listProducts } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
 import { STATIC_PRODUCTS, toPaginatedResult } from "@/lib/staticContent";
@@ -17,25 +16,19 @@ export default async function ProductsPage() {
     : toPaginatedResult(STATIC_PRODUCTS);
 
   return (
-    <section className="min-h-screen px-6 pb-24 pt-32 sm:px-12 lg:px-24">
-      <div className="mx-auto max-w-6xl">
-        <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Products</span>
-        <RevealText
-          as="h1"
-          text="Eight products, one engineering standard."
-          mode="word"
-          trigger="immediate"
-          className="mt-4 max-w-3xl font-display text-display-lg font-medium tracking-tight text-foreground"
-        />
-        <p className="mt-6 max-w-xl text-base text-foreground/60">
+    <main className="min-h-screen bg-white px-6 py-32 text-black sm:px-12 lg:px-24">
+      <div className="mx-auto max-w-3xl">
+        <p className="text-xs uppercase tracking-wide text-black/50">Products</p>
+        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">Eight products, one engineering standard.</h1>
+        <p className="mt-4 max-w-xl text-base text-black/70">
           ERP systems, SaaS platforms, AI infrastructure, and everything between - each built and maintained by the
           same team.
         </p>
 
-        <div className="mt-16">
+        <div className="mt-12">
           <ProductsExplorer products={products} />
         </div>
       </div>
-    </section>
+    </main>
   );
 }

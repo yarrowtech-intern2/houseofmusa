@@ -158,11 +158,152 @@ export interface SeoSettings {
   routes: SeoRouteSetting[];
 }
 
+export interface MeadowGrassSetting {
+  height: number;
+  density: number;
+  bladeColor: string;
+  tipColor: string;
+  dryColor: string;
+  dry: number;
+}
+
+export interface MeadowSeasonColorsSetting {
+  springBlade: string;
+  springTip: string;
+  autumnBlade: string;
+  autumnTip: string;
+  winterBlade: string;
+  winterTip: string;
+  blossom: string;
+  leafA: string;
+  leafB: string;
+  leafC: string;
+  snow: string;
+}
+
+export interface MeadowTreeSetting {
+  x: number;
+  z: number;
+  size: number;
+  turn: number;
+  sway: number;
+  leafTint: string;
+  barkTint: string;
+}
+
+/** "vehicle" in the engine - the house.glb occupies this slot. Paint/type
+ * fields are dead weight left from the original van/car/bike geometry. */
+export interface MeadowHouseSetting {
+  show: boolean;
+  type: "van" | "car" | "bike";
+  x: number;
+  z: number;
+  size: number;
+  turn: number;
+  body: string;
+  roof: string;
+  carPaint: string;
+  carRoof: string;
+  bikePaint: string;
+  bikeFrame: string;
+  lights: "auto" | "on" | "off";
+  headColor: string;
+  windowColor: string;
+  power: number;
+}
+
+export interface MeadowMeadowPartsSetting {
+  tree: boolean;
+  birds: number;
+  squirrel: boolean;
+  swallows: boolean;
+  dandelions: number;
+  wildflowers: number;
+  motes: boolean;
+  flowerA: string;
+  flowerB: string;
+  flowerC: string;
+}
+
+export interface MeadowWeatherSetting {
+  kind: "auto" | "clear" | "rain" | "snow";
+  rain: number;
+  snow: number;
+  leafFall: number;
+}
+
+export interface MeadowSkySetting {
+  exposure: number;
+  warmth: number;
+  sunSize: number;
+  sunGlow: number;
+  rays: number;
+  haze: number;
+  stars: number;
+  moonSize: number;
+  meteors: number;
+  nightSky: number;
+}
+
+export interface MeadowPlacementSetting {
+  x: number;
+  y: number;
+  angle: number;
+  tilt: number;
+}
+
+export interface MeadowInteractionSetting {
+  brush: number;
+  spring: number;
+  gusts: boolean;
+  zoom: boolean;
+}
+
+export interface MeadowDaySetting {
+  start: number;
+  scroll: "wheel" | "page" | "off" | "auto";
+  sensitivity: number;
+}
+
+export interface MeadowWindSetting {
+  strength: number;
+  direction: number;
+}
+
+export interface MeadowAdvancedSetting {
+  camHeight: number;
+  fov: number;
+  camYaw: number;
+  detail: number;
+  pixelRatio: number;
+}
+
+/** Default scene for the home hero's MeadowSundown 3D renderer - mirrors
+ * apps/web/src/components/home/MeadowControls.tsx's MeadowSceneConfig. */
+export interface MeadowSceneSetting {
+  background: string;
+  season: "spring" | "summer" | "autumn" | "winter";
+  weather: MeadowWeatherSetting;
+  grass: MeadowGrassSetting;
+  seasonColors: MeadowSeasonColorsSetting;
+  tree: MeadowTreeSetting;
+  vehicle: MeadowHouseSetting;
+  meadow: MeadowMeadowPartsSetting;
+  sky: MeadowSkySetting;
+  placement: MeadowPlacementSetting;
+  intro: boolean;
+  interaction: MeadowInteractionSetting;
+  day: MeadowDaySetting;
+  wind: MeadowWindSetting;
+  advanced: MeadowAdvancedSetting;
+}
+
 export interface SiteSettings {
   homepageContent?: HomepageContent;
   contactDetails?: ContactDetails;
   galleryFrames?: GalleryFramesSetting;
   seo?: SeoSettings;
+  meadowScene?: MeadowSceneSetting;
 }
 
 export interface PaginatedResult<T> {

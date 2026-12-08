@@ -34,7 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
       seo?.defaultDescription ??
       "Haus of Musa builds enterprise ERP systems, SaaS products, AI-ready infrastructure, and digital transformation solutions for ambitious companies.",
     openGraph: seo?.ogImage ? { images: [seo.ogImage] } : undefined,
-    icons: { icon: "/favicon.png" },
+    icons: {
+      icon: [
+        { url: "/logo/icon-dark.png", media: "(prefers-color-scheme: light)" },
+        { url: "/logo/icon-light.png", media: "(prefers-color-scheme: dark)" },
+      ],
+    },
   };
 }
 

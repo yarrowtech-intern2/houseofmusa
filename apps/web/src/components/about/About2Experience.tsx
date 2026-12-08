@@ -12,7 +12,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import type { Variants } from "framer-motion";
+import type { MotionValue, Variants } from "framer-motion";
 
 const MISSION_IMAGE_SRC =
   process.env.NEXT_PUBLIC_ABOUT_MISSION_IMAGE_URL ||
@@ -106,17 +106,17 @@ const FOOTER_LINK_GROUPS = [
     items: [
       { label: "Home", to: "/" },
       { label: "About", to: "/about" },
-      { label: "Projects", to: "/projects" },
-      { label: "Careers", to: "/carrers" },
+      { label: "Projects", to: "/about#projects" },
+      { label: "Careers", to: "/careers" },
     ],
   },
   {
     title: "Focus",
     items: [
-      { label: "ERP systems", to: "/projects" },
-      { label: "AI workflows", to: "/projects" },
-      { label: "Web platforms", to: "/projects" },
-      { label: "UI systems", to: "/projects" },
+      { label: "ERP systems", to: "/about#projects" },
+      { label: "AI workflows", to: "/about#projects" },
+      { label: "Web platforms", to: "/about#projects" },
+      { label: "UI systems", to: "/about#projects" },
     ],
   },
 ];
@@ -275,6 +275,39 @@ function AnimatedTitleLines({ className = "", style, reducedMotion }: { classNam
   );
 }
 
+/**
+ * Reads the scroll-linked progress motion value directly instead of lifting
+ * it into About2Experience's state. Scroll produces ~100 distinct rounded
+ * percentages while passing through the principles section; state at the
+ * top would re-render the entire (large) page tree on every one of them.
+ * Isolating it here means only this short text node re-renders.
+ */
+function PrinciplesMeterReadout({ progress }: { progress: MotionValue<number> }) {
+  const [percent, setPercent] = useState(() => Math.round(progress.get() * 100));
+
+  useMotionValueEvent(progress, "change", (value) => {
+    setPercent(Math.max(0, Math.min(100, Math.round(value * 100))));
+  });
+
+  return <>{percent}%</>;
+}
+
+/** Same isolation principle as above, for the once-a-second footer clock. */
+function FooterClock() {
+  const [label, setLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updateClock = () =>
+      setLabel(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+
+    updateClock();
+    const timer = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return <>{label}</>;
+}
+
 export function About2Experience() {
   const [locationHash, setLocationHash] = useState("");
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -287,9 +320,7 @@ export function About2Experience() {
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
   const [activePrinciple, setActivePrinciple] = useState(0);
-  const [progressPercent, setProgressPercent] = useState(0);
   const [openFaqId, setOpenFaqId] = useState("01");
-  const [footerNow, setFooterNow] = useState(() => new Date());
   const [isDesktopPinned, setIsDesktopPinned] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(min-width: 961px)").matches
@@ -401,8 +432,6 @@ export function About2Experience() {
   );
 
   useMotionValueEvent(principlesProgress, "change", (value) => {
-    setProgressPercent(Math.max(0, Math.min(100, Math.round(value * 100))));
-
     if (value < 0.34) {
       setActivePrinciple(0);
       return;
@@ -447,15 +476,6 @@ export function About2Experience() {
     };
   }, []);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setFooterNow(new Date());
-    }, 1000);
-
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, []);
 
   useEffect(() => {
     const syncHash = () => setLocationHash(window.location.hash);
@@ -486,11 +506,17 @@ export function About2Experience() {
     if (!container) return undefined;
 
     let frameId = 0;
+    // Queried once (and on resize) rather than on every scroll frame - the
+    // light-band sections don't move within a layout pass, only scroll past.
+    let lightBands: HTMLElement[] = [];
+    const refreshLightBands = () => {
+      lightBands = Array.from(container.querySelectorAll<HTMLElement>(".about-projects, .about-footer"));
+    };
+
     const updateLogoTone = () => {
       window.cancelAnimationFrame(frameId);
       frameId = window.requestAnimationFrame(() => {
         const probeY = container.scrollTop + 78;
-        const lightBands = Array.from(container.querySelectorAll<HTMLElement>(".about-projects, .about-footer"));
         const isOverLightBand = lightBands.some((band) => probeY >= band.offsetTop && probeY <= band.offsetTop + band.offsetHeight);
         window.dispatchEvent(
           new CustomEvent("hausofmusa:nav-logo-tone", { detail: { overDark: !isOverLightBand } }),
@@ -498,14 +524,20 @@ export function About2Experience() {
       });
     };
 
+    const handleResize = () => {
+      refreshLightBands();
+      updateLogoTone();
+    };
+
+    refreshLightBands();
     updateLogoTone();
     container.addEventListener("scroll", updateLogoTone, { passive: true });
-    window.addEventListener("resize", updateLogoTone);
+    window.addEventListener("resize", handleResize);
 
     return () => {
       window.cancelAnimationFrame(frameId);
       container.removeEventListener("scroll", updateLogoTone);
-      window.removeEventListener("resize", updateLogoTone);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 
@@ -524,12 +556,7 @@ export function About2Experience() {
     cursorY.set(event.clientY - bounds.top);
   };
 
-  const footerTimeLabel = footerNow.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-  const footerYear = footerNow.getFullYear();
+  const footerYear = new Date().getFullYear();
 
   const handleIdentityPointerLeave = () => {
     const section = identityRef.current;
@@ -738,7 +765,7 @@ export function About2Experience() {
                         {String(PRINCIPLES_TOTAL).padStart(2, "0")}]
                       </div>
                       <div className="about-principles__meter-value">
-                        {progressPercent}%
+                        <PrinciplesMeterReadout progress={principlesMeterProgress} />
                       </div>
                       <div className="about-principles__meter-label">
                         reading progress
@@ -1096,7 +1123,7 @@ export function About2Experience() {
                   <span className="about-faq__index">[{item.id}]</span>
                   <span className="about-faq__question">{item.question}</span>
                   <span className="about-faq__icon" aria-hidden="true">
-                    {isOpen ? "âˆ’" : "+"}
+                    {isOpen ? "−" : "+"}
                   </span>
                 </button>
 
@@ -1196,12 +1223,14 @@ export function About2Experience() {
 
         <div className="about-footer__meta">
           <div className="about-footer__meta-item">
-            Â©{footerYear} Haus of Musa. All rights reserved.
+            ©{footerYear} Haus of Musa. All rights reserved.
           </div>
           <div className="about-footer__meta-item">
             Designed for bold product systems.
           </div>
-          <div className="about-footer__meta-item">{footerTimeLabel}</div>
+          <div className="about-footer__meta-item">
+            <FooterClock />
+          </div>
         </div>
 
         <div className="about-footer__scale" aria-hidden="true" />

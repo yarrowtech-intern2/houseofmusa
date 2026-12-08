@@ -28,7 +28,7 @@ export function SiteNav() {
     };
 
     const updateLogoTone = () => {
-      if (pathname === "/about2") return;
+      if (pathname === "/about") return;
       setLogoOverDark(pathname === "/" && window.scrollY > window.innerHeight * 0.72);
     };
 
@@ -146,17 +146,17 @@ function LogoHomeLink({
           return nextCount;
         });
       }}
-      className="relative block h-10 w-28 drop-shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:h-12 sm:w-36 lg:h-14 lg:w-40"
+      className="relative block h-[2rem] w-[5.5rem] drop-shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:h-[2.5rem] sm:w-[7.25rem] lg:h-[2.875rem] lg:w-[8rem]"
     >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/logo/logo-black.png"
+          src="/logo/logo-dark.png"
           alt="Haus of Musa"
           className={cn("h-full w-full object-contain object-left transition-opacity duration-300", logoOverDark && "opacity-0")}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/logo/logo-white.png"
+          src="/logo/logo-light.png"
           alt=""
           aria-hidden
           className={cn(

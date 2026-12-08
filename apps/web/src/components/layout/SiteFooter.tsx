@@ -29,7 +29,7 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
     };
   }, []);
 
-  if (pathname === "/about2") return null;
+  if (pathname === "/about") return null;
 
   return (
     <footer
@@ -42,9 +42,9 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={isHome ? "/logo/logo-white.png" : "/logo/logo-black.png"}
+            src={isHome ? "/logo/logo-light.png" : "/logo/logo-dark.png"}
             alt="Haus of Musa"
-            className="h-7 w-auto sm:h-8"
+            className="h-5 w-auto sm:h-6"
           />
           <p className={cn("mt-3 max-w-xs text-sm", isHome ? "text-white/75" : "text-foreground/50")}>
             Enterprise ERP, SaaS, and AI-ready infrastructure - engineered from a single digital headquarters.

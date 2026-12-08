@@ -14,6 +14,7 @@ import {
   TrendingUp,
   Search,
   Globe,
+  Flower2,
 } from "lucide-react";
 import { cn } from "@hausofmusa/ui";
 import { Logo } from "./Logo";
@@ -26,6 +27,7 @@ const NAV_SECTIONS = [
   { href: "/products", label: "Products", icon: Package },
   { href: "/gallery-frames", label: "Gallery Frames", icon: Frame },
   { href: "/homepage-content", label: "Homepage Content", icon: Home },
+  { href: "/meadow-scene", label: "Meadow Scene", icon: Flower2 },
   { href: "/media", label: "Media", icon: ImageIcon },
   { href: "/statistics", label: "Statistics", icon: TrendingUp },
   { href: "/seo", label: "SEO", icon: Search },
