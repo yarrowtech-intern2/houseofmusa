@@ -16,7 +16,6 @@ export function HeroOverlay({
 }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-8 px-6 pb-20 text-center sm:pb-28">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[75vh] bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
       <RevealText
         as="h1"
         text={content.heroTitle}

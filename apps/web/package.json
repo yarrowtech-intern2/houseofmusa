@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^3.9.1",
     "@hausofmusa/config": "workspace:*",
     "@hausofmusa/data": "workspace:*",
+    "@hausofmusa/meadow-scene": "workspace:*",
     "@hausofmusa/schemas": "workspace:*",
     "@hausofmusa/types": "workspace:*",
     "@hausofmusa/ui": "workspace:*",

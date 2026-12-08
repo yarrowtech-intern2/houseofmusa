@@ -31,9 +31,9 @@ export function CareersListClient({ roles }: { roles: CareerRole[] }) {
   }, []);
 
   return (
-    <div className="mt-16 divide-y divide-foreground/8 border-y border-foreground/8">
+    <div className="mt-16 divide-y divide-black/10 border-y border-black/10">
       {liveRoles.length === 0 ? (
-        <p className="py-10 text-sm text-foreground/50">
+        <p className="py-10 text-sm text-black/50">
           No open roles right now - check back soon, or visit the admin dashboard to publish some.
         </p>
       ) : (
@@ -41,19 +41,15 @@ export function CareersListClient({ roles }: { roles: CareerRole[] }) {
           <Link
             key={role.slug}
             href={`/careers/${role.slug}`}
-            className="group flex flex-col gap-1 py-6 transition-colors sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-1 py-6 text-black sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <h2 className="font-display text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
-                {role.title}
-              </h2>
-              <p className="mt-1 text-sm text-foreground/50">
+              <h2 className="text-lg font-semibold underline">{role.title}</h2>
+              <p className="mt-1 text-sm text-black/50">
                 {role.department} - {role.location}
               </p>
             </div>
-            <span className="inline-flex w-fit items-center rounded-full border border-foreground/10 px-3 py-1 text-xs font-medium text-foreground/60">
-              {EMPLOYMENT_TYPE_LABELS[role.employmentType]}
-            </span>
+            <span className="text-xs text-black/50">{EMPLOYMENT_TYPE_LABELS[role.employmentType]}</span>
           </Link>
         ))
       )}

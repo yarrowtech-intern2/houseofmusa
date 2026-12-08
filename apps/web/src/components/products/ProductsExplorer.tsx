@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import Link from "@/components/transitions/TransitionLink";
 import type { Product, ProjectType } from "@hausofmusa/types";
-import { Input, cn } from "@hausofmusa/ui";
-import { ProductCard } from "@/components/products/ProductCard";
+import { Input } from "@hausofmusa/ui";
 import { listProducts } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
 import { CATEGORY_LABELS } from "@/lib/productCategories";
@@ -55,23 +54,17 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products…"
-            className="pl-11"
-            aria-label="Search products"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search products…"
+          aria-label="Search products"
+          className="h-auto w-full max-w-xs rounded-none border-0 border-b border-black/30 bg-white px-0 py-2 text-black backdrop-blur-none focus-visible:outline-none focus-visible:ring-0 focus-visible:border-black"
+        />
+        <div className="flex flex-wrap gap-4 text-xs uppercase tracking-wide">
           <button
             onClick={() => setCategory("all")}
-            className={cn(
-              "rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition-colors",
-              category === "all" ? "bg-primary text-white" : "bg-foreground/5 text-foreground/60 hover:bg-foreground/10",
-            )}
+            className={category === "all" ? "text-black underline" : "text-black/50"}
           >
             All
           </button>
@@ -79,10 +72,7 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={cn(
-                "rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wide transition-colors",
-                category === c ? "bg-primary text-white" : "bg-foreground/5 text-foreground/60 hover:bg-foreground/10",
-              )}
+              className={category === c ? "text-black underline" : "text-black/50"}
             >
               {CATEGORY_LABELS[c]}
             </button>
@@ -91,13 +81,22 @@ export function ProductsExplorer({ products }: { products: Product[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-24 text-center text-sm text-foreground/50">No products match that search.</p>
+        <p className="mt-16 text-sm text-black/50">No products match that search.</p>
       ) : (
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+        <ul className="mt-10 flex flex-col divide-y divide-black/10 border-t border-black/10">
           {filtered.map((product) => (
-            <ProductCard key={product.slug} product={product} />
+            <li key={product.slug} className="py-6">
+              <Link href={`/products/${product.slug}`} className="text-lg font-semibold text-black underline">
+                {product.name}
+              </Link>
+              <p className="mt-1 text-sm text-black/50">{CATEGORY_LABELS[product.category] ?? product.category}</p>
+              <p className="mt-2 text-sm text-black/70">{product.tagline}</p>
+              {product.techStack.length > 0 && (
+                <p className="mt-2 text-xs text-black/50">{product.techStack.join(", ")}</p>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

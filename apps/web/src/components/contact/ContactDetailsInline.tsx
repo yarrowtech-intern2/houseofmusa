@@ -32,10 +32,10 @@ export function ContactDetailsInline({ contactDetails }: { contactDetails?: Cont
 
   return (
     <div className="mt-6 flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:gap-4">
-      <a href={`mailto:${liveContactDetails.email}`} className="font-semibold text-primary">
+      <a href={`mailto:${liveContactDetails.email}`} className="text-black underline">
         {liveContactDetails.email}
       </a>
-      {liveContactDetails.phone && <span className="text-foreground/50">{liveContactDetails.phone}</span>}
+      {liveContactDetails.phone && <span className="text-black/50">{liveContactDetails.phone}</span>}
     </div>
   );
 }

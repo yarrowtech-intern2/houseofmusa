@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useProgress } from "@react-three/drei";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { gsap } from "gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -32,7 +31,6 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
   const completeRef = useRef(false);
   const previousOverflowRef = useRef<string>();
   const reducedMotion = useReducedMotion();
-  const { progress, total } = useProgress();
 
   useEffect(() => {
     previousOverflowRef.current = document.body.style.overflow;
@@ -53,10 +51,19 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
   }, [sceneReady, visualProgress]);
 
   useEffect(() => {
-    const assetProgress = total > 0 ? progress : 12;
-    const target = sceneReady ? 100 : Math.min(98, Math.max(assetProgress, 12));
-    setVisualProgress(target);
-  }, [progress, sceneReady, total]);
+    // MeadowSundown's own GLTFLoader call doesn't register with drei's
+    // loading manager, so there's no real byte-level progress to report -
+    // simulate a settling-curve climb instead, and snap to 100 once the
+    // scene actually signals ready via onReady.
+    if (sceneReady) {
+      setVisualProgress(100);
+      return;
+    }
+    const intervalId = window.setInterval(() => {
+      setVisualProgress((p) => Math.min(92, p + (92 - p) * 0.08 + 0.4));
+    }, 180);
+    return () => window.clearInterval(intervalId);
+  }, [sceneReady]);
 
   useEffect(() => {
     if (!visible || reducedMotion || sessionStorage.getItem(SESSION_KEY) === "1") return;
@@ -121,7 +128,13 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] flex min-h-dvh flex-col items-center justify-center overflow-hidden text-primary-foreground"
+      // pointer-events-auto: the home layout now makes <main> itself
+      // pointer-events-none (so empty space passes mouse/grass-hover
+      // through to the 3D canvas behind it) - this curtain is rendered
+      // inside <main> and must explicitly opt back in, or it would inherit
+      // "none" and let clicks straight through while it's still covering
+      // the screen.
+      className="pointer-events-auto fixed inset-0 z-[100] flex min-h-dvh flex-col items-center justify-center overflow-hidden text-primary-foreground"
     >
       <CurtainLayers ref={curtainRef} className="absolute inset-0">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden text-center font-display text-[18vw] font-semibold leading-none text-black/[0.055] sm:text-[15vw]">
@@ -134,7 +147,7 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
         className="relative z-10 flex w-full max-w-[min(34rem,calc(100vw-2rem))] flex-col items-center px-4 text-center"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo/logo-black.png" alt="Haus of Musa" className="h-auto w-[min(9rem,34vw)]" />
+        <img src="/logo/logo-dark.png" alt="Haus of Musa" className="h-auto w-[min(7rem,27vw)]" />
 
         <div className="relative mt-10 grid size-40 place-items-center sm:size-48" aria-hidden="true">
           <DotLottieReact

@@ -17,11 +17,12 @@ No neon, no cyberpunk gradients — accent is glass/blur/soft-shadow, not satura
 
 ## Logo
 
-Two raster variants, `logo-black.png` and `logo-white.png`, in `public/logo/` of both `apps/web` and
+Two raster variants, `logo-dark.png` and `logo-light.png`, in `public/logo/` of both `apps/web` and
 `apps/admin`. Usage isn't automatic-theme-driven on the public site (it has no dark mode) — components pick
-the variant that matches their fixed context: black in `SiteNav`/`SiteFooter` (light glass/surface), white
-in `ArrivalSequence` (near-black loader). `apps/admin` does have a real light/dark toggle, so its
-`components/layout/Logo.tsx` renders both and swaps visibility with Tailwind's `dark:` variant.
+the variant that matches their fixed context: dark in `SiteNav`/`SiteFooter`/`ArrivalSequence` (light glass/
+surface, orange loader curtain), light wherever the surface behind it is dark (e.g. `SiteFooter`/`SiteNav`
+over the home hero). `apps/admin` does have a real light/dark toggle, so its `components/layout/Logo.tsx`
+renders both and swaps visibility with Tailwind's `dark:` variant.
 
 ## Typography
 

@@ -31,3 +31,9 @@ Thumbs.db
 
 # turbo (future)
 .turbo/
+
+# Blender working files (source .blend projects and build/export scripts) -
+# not committed; only the exported .glb under apps/web/public/models and
+# the app code that loads it go in the repo.
+assets/blender/
+tools/blender/

@@ -15,7 +15,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const pathname = usePathname();
 
   useEffect(() => {
-    if (reducedMotion || pathname === "/about2") return;
+    if (reducedMotion || pathname === "/about") return;
 
     const lenis = new Lenis({
       duration: 1.2,

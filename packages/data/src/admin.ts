@@ -346,6 +346,7 @@ export async function listSettingsAdmin(db: Db): Promise<{ settings: SiteSetting
       galleryFrames: (byKey.get("gallery-frames") ??
         defaultSettings["gallery-frames"]) as SiteSettings["galleryFrames"],
       seo: (byKey.get("seo") ?? defaultSettings.seo) as SiteSettings["seo"],
+      meadowScene: (byKey.get("meadow-scene") ?? defaultSettings["meadow-scene"]) as SiteSettings["meadowScene"],
     },
   };
 }

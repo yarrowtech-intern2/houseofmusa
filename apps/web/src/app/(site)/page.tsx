@@ -1,24 +1,8 @@
-import fs from "node:fs";
-import path from "node:path";
-import { HomeExperience } from "@/components/home/HomeExperience";
-import { getPublicSiteSettings } from "@/lib/siteSettings";
-
-export default async function HomePage() {
-  const hasModel = fs.existsSync(path.join(process.cwd(), "public/models/house.glb"));
-  const settings = await getPublicSiteSettings();
-
-  if (!settings.homepageContent || !settings.contactDetails) {
-    throw new Error("Public settings fallback failed");
-  }
-
-  return (
-    <>
-      {hasModel && <link rel="preload" href="/models/house.glb" as="fetch" crossOrigin="anonymous" />}
-      <HomeExperience
-        hasModel={hasModel}
-        homepageContent={settings.homepageContent}
-        contactDetails={settings.contactDetails}
-      />
-    </>
-  );
+// Body content for "/" is supplied by ExperienceProvider (in the (site)
+// layout) based on pathname, not by this file - the persistent Canvas +
+// home DOM chrome live there so they can survive navigation to/from
+// "/gallery" without remounting. This file exists purely so "/" is a real
+// route segment (metadata, static export output).
+export default function HomePage() {
+  return null;
 }

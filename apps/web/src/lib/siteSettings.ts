@@ -1,6 +1,7 @@
-import type { ContactDetails, HomepageContent, SeoSettings, SiteSettings } from "@hausofmusa/types";
+import type { ContactDetails, HomepageContent, MeadowSceneSetting, SeoSettings, SiteSettings } from "@hausofmusa/types";
 import { getPublicSettings } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
+import { DEFAULT_MEADOW_SCENE_CONFIG } from "@/components/home/MeadowControls";
 
 export const defaultHomepageContent: HomepageContent = {
   heroTitle: "Engineering Tomorrow.",
@@ -66,6 +67,8 @@ export const defaultSeoSettings: SeoSettings = {
   routes: [],
 };
 
+const defaultMeadowScene: MeadowSceneSetting = DEFAULT_MEADOW_SCENE_CONFIG;
+
 export async function getPublicSiteSettings(): Promise<SiteSettings> {
   const settings: SiteSettings = CAN_USE_API ? await getPublicSettings(getDb()).catch(() => ({})) : {};
 
@@ -74,5 +77,6 @@ export async function getPublicSiteSettings(): Promise<SiteSettings> {
     contactDetails: settings.contactDetails ?? defaultContactDetails,
     galleryFrames: settings.galleryFrames,
     seo: settings.seo ?? defaultSeoSettings,
+    meadowScene: settings.meadowScene ?? defaultMeadowScene,
   };
 }
