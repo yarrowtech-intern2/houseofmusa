@@ -1862,7 +1862,14 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 	const p0 = propsRef.current
 	// Quality: grass share and pixel ratio, stepped down if frames run long.
-	const zt = { dpr: 1, msaa: 4, grass: 1 }; const detail0 = clamp(p0.adv.detail, 30, 100) / 100
+	// MSAA is skipped outright on touch/coarse-pointer devices (phones,
+	// tablets) rather than left to the reactive ladder below - multisample
+	// render targets are a fixed, large fill-rate/bandwidth tax on mobile
+	// GPUs that the ladder can't claw back (it only ever touches dpr/grass),
+	// and the 3-second grace period before it reacts means the first
+	// impression (arrival curtain + camera intro) would run unthrottled
+	// anyway.
+	const zt = { dpr: 1, msaa: coarse ? 0 : 4, grass: 1 }; const detail0 = clamp(p0.adv.detail, 30, 100) / 100
 	zt.grass = (coarse ? 0.6 : 1) * detail0
 
 	const Q = {
@@ -2038,7 +2045,11 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		{},
 		{ depthTest: false, depthWrite: false }
 	)
-	const shadowSize = 2048
+	// Halved on touch/coarse-pointer devices - the PCF lookups in shadowAt()
+	// derive their texel spread from textureSize(uShadow,0) at runtime, so a
+	// smaller shadow map needs no shader changes, just less render-target
+	// fill rate and memory bandwidth per frame on mobile GPUs.
+	const shadowSize = coarse ? 1024 : 2048
 	const Hr = keep(new THREE.WebGLRenderTarget(shadowSize, shadowSize, { depthBuffer: true }))
 	Hr.depthTexture = new THREE.DepthTexture(shadowSize, shadowSize); Hr.depthTexture.type = THREE.UnsignedIntType
 	q.uShadow.value = Hr.depthTexture; const cn = new THREE.OrthographicCamera(-12, 12, 12, -12, 1, 260)
@@ -3013,10 +3024,13 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	const resize = () => {
 		W = Math.max(1, host.clientWidth); H = Math.max(1, host.clientHeight); const r = host.getBoundingClientRect()
 		shown = clamp(r.width / W, 1, 2); rectDirty = true
-		// Pixel budget: about 3 M multisampled pixels before the quality
-		// ladder steps in, so a large retina hero does not start out slow.
+		// Pixel budget: about 3 M pixels before the quality ladder steps in
+		// (1.5 M on touch/coarse-pointer devices), so a large retina hero does
+		// not start out slow - and a phone doesn't spend its first few
+		// unthrottled seconds (the ladder only reacts after ~3 s) pushing a
+		// full-dpr frame it was never going to sustain.
 		const base = Math.min(window.devicePixelRatio || 1, clamp(propsRef.current.adv.pixelRatio, 0.75, 2)) * shown
-		const dpr = Math.min(base, Math.sqrt(3e6 / (W * H))) * zt.dpr
+		const dpr = Math.min(base, Math.sqrt((coarse ? 1.5e6 : 3e6) / (W * H))) * zt.dpr
 		at.setPixelRatio(1); at.setSize(Math.round(W * dpr), Math.round(H * dpr), false); vn.style.width = "100%"
 		vn.style.height = "100%"; Or = Math.round(W * dpr); cs = Math.round(H * dpr); Xe.aspect = W / H
 		// Contain: a frame narrower than the 16:10 design frame keeps its
@@ -3368,6 +3382,17 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		at.compile(qo, cn)
 	}
 
+	// Mobile browser chrome (address bar / tab strip) grows and shrinks the
+	// visual viewport as the page scrolls, which changes a `position: fixed;
+	// inset: 0` host's clientHeight on nearly every frame of that animation.
+	// Without debouncing, each of those steps was treated as a real resize -
+	// tearing down and rebuilding every render target (buildTargets(), a
+	// handful of GPU allocations) mid-scroll, which is exactly the kind of
+	// stall that reads as "janky" while scrolling on a phone. The canvas
+	// already stretches to fill `host` via CSS (vn.style.width/height =
+	// "100%"), so rendering at the previous backing resolution for a few
+	// hundred ms while the chrome settles is visually seamless.
+	let resizeTimer: ReturnType<typeof setTimeout> | null = null
 	let raf = 0, last = -1, alive = true; let lastProps: Resolved | null = null
 	const frame = (now: number) => {
 		if (!alive) return
@@ -3389,7 +3414,12 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		}
 		const key = `${host.clientWidth}x${host.clientHeight}`
 		if (key !== sizeKey) {
-			sizeKey = key; resize()
+			sizeKey = key
+			if (resizeTimer) clearTimeout(resizeTimer)
+			resizeTimer = setTimeout(() => {
+				resizeTimer = null
+				if (alive) resize()
+			}, 180)
 		}
 		// Reduced motion: hold still, and draw only while something is being changed.
 		if (reduce && now - awake > 1500) return
@@ -3405,7 +3435,8 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	vn.addEventListener("webglcontextrestored", onRestored)
 
 	return () => {
-		alive = false; cancelAnimationFrame(raf); timers.forEach((id) => clearTimeout(id)); ro?.disconnect()
+		alive = false; cancelAnimationFrame(raf); timers.forEach((id) => clearTimeout(id)); if (resizeTimer) clearTimeout(resizeTimer)
+		ro?.disconnect()
 		io?.disconnect(); window.removeEventListener("pointermove", onMove)
 		window.removeEventListener("pointerdown", onDown)
 		window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp)
