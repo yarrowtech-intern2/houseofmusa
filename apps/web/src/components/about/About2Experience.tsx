@@ -46,7 +46,7 @@ const ABOUT_PROJECT_ITEMS = [
     description:
       "Intelligent software products, ERP systems, AI applications, and full-stack delivery for modern businesses.",
     cta: "Visit website",
-    url: "https://yarrowtech.com",
+    url: "https://yarrowtech.in",
     tags: ["ERP Systems", "AI Apps", "Full-Stack", "Enterprise"],
   },
   {

@@ -44,7 +44,7 @@ export function SiteNav() {
   }, [pathname]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-start justify-between px-4 pt-2 sm:px-10 sm:pt-4 lg:px-14">
+    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 pt-2 sm:items-start sm:px-10 sm:pt-4 lg:px-14">
       <LogoHomeLink logoOverDark={logoOverDark} pathname={pathname} routerPush={router.push} />
 
       <nav aria-label="Primary navigation" className="hidden items-center gap-2 sm:mt-6 sm:flex lg:mt-8">
@@ -56,7 +56,7 @@ export function SiteNav() {
         </div>
       </nav>
 
-      <nav aria-label="Primary navigation" className="relative mt-5 flex items-center gap-2 sm:hidden">
+      <nav aria-label="Primary navigation" className="relative flex items-center gap-2 sm:hidden">
         <NavIconLink
           href="/"
           label="Home"
@@ -69,9 +69,9 @@ export function SiteNav() {
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-black text-primary shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 active:scale-95"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-primary shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 active:scale-95"
         >
-          {mobileOpen ? <X className="h-6 w-6" strokeWidth={2.8} /> : <Menu className="h-6 w-6" strokeWidth={2.8} />}
+          {mobileOpen ? <X className="h-5 w-5" strokeWidth={2.8} /> : <Menu className="h-5 w-5" strokeWidth={2.8} />}
         </button>
 
         <div
@@ -192,7 +192,12 @@ function NavIconLink({
       className={cn(
         "group relative flex items-center justify-center rounded-full bg-black text-primary transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 active:scale-95",
         active && "text-primary",
-        inPill ? "h-10 w-10" : "h-12 w-12",
+        // Standalone (non-pill) Home icon is rendered both in the mobile
+        // row and the desktop row (only one is ever visible at a time via
+        // sm:hidden/hidden sm:flex), so this is the mobile-shrink/desktop-
+        // restore pair for that one button - the pill icons (desktop-only)
+        // are untouched.
+        inPill ? "h-10 w-10" : "h-10 w-10 sm:h-12 sm:w-12",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -202,7 +207,7 @@ function NavIconLink({
         aria-hidden
         className={cn(
           "object-contain transition-transform duration-300 group-hover:scale-105",
-          inPill ? "h-6 w-6" : "h-6 w-6",
+          inPill ? "h-6 w-6" : "h-5 w-5 sm:h-6 sm:w-6",
         )}
       />
       <span

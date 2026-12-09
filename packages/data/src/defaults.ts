@@ -1,7 +1,7 @@
 import type { ContactDetails, GalleryFramesSetting, HomepageContent, MeadowSceneSetting, SeoSettings } from "@hausofmusa/types";
 
 export const defaultHomepageContent: HomepageContent = {
-  heroTitle: "Engineering Tomorrow.",
+  heroTitle: "Beyond Engineering.",
   heroSubtitle: "Enterprise ERP, SaaS, and AI-ready infrastructure - engineered from a single digital headquarters.",
   primaryCtaLabel: "Book Consultation",
   secondaryCtaLabel: "View Products",

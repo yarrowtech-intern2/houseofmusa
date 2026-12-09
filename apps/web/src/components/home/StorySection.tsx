@@ -12,10 +12,10 @@ export interface StorySectionData {
 export function StorySection({ eyebrow, title, body, href, linkLabel }: StorySectionData) {
   return (
     <section className="relative flex min-h-[85vh] items-center px-6 py-24 sm:px-12 lg:px-24">
-      {/* Scrim (not a card) so oversized text stays readable over whatever
-          part of the scene is behind it — cheaper than backdrop-blur too. */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.2)_30%,transparent_52%)]" />
-      <div className="max-w-2xl">
+      {/* No background scrim - legibility over whatever's behind the text
+          comes from a drop-shadow on the text itself instead (see below),
+          not a dark wash across the scene. */}
+      <div className="max-w-2xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
         <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">{eyebrow}</span>
         <RevealText
           as="h2"

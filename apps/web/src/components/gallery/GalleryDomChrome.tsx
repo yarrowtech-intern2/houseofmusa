@@ -119,6 +119,17 @@ export const GalleryDomChrome = forwardRef<
     setMode("project");
   }
 
+  // Clicking a poster opens its live site directly - the detail overlay is
+  // only a fallback for a product with no url yet (comingSoon).
+  function handlePosterClick(idx: number, fromRect: ScreenRect) {
+    const product = products[idx];
+    if (product?.url) {
+      window.open(product.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    handleOpenProject(idx, fromRect);
+  }
+
   function handleReturnToGallery() {
     setMode("gallery");
     apiRef.current?.focusNearestWithIndex(activeIdx);
@@ -332,7 +343,7 @@ export const GalleryDomChrome = forwardRef<
                       <button
                         key={p.slug}
                         type="button"
-                        onClick={(e) => handleOpenProject(idx, e.currentTarget.getBoundingClientRect())}
+                        onClick={(e) => handlePosterClick(idx, e.currentTarget.getBoundingClientRect())}
                         className="w-40 shrink-0 text-left"
                       >
                         <div className="aspect-[3/4] transition-transform duration-300 hover:-translate-y-1" style={{ boxShadow: "0 0 0 7px #F6EAD8" }}>
@@ -363,7 +374,7 @@ export const GalleryDomChrome = forwardRef<
           </h2>
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
             {products.map((p, idx) => (
-              <button key={p.slug} type="button" onClick={(e) => handleOpenProject(idx, e.currentTarget.getBoundingClientRect())} className="text-left">
+              <button key={p.slug} type="button" onClick={(e) => handlePosterClick(idx, e.currentTarget.getBoundingClientRect())} className="text-left">
                 <div className="aspect-[3/4] transition-transform duration-300 hover:-translate-y-1" style={{ boxShadow: "0 0 0 7px #F6EAD8" }}>
                   <ThumbMedia product={p} className="h-full w-full" />
                 </div>

@@ -10,7 +10,9 @@ export const R = 18;
 export const RIN = 12.2;
 export const H = 6.2;
 export const PW = 1.36;
-export const PH = (PW * 763) / 567;
+// True 3:4 (width:height) to match the real poster images - was 763/567
+// (≈0.743:1, a close-but-not-exact stand-in from the original prototype).
+export const PH = (PW * 4) / 3;
 export const PY = 1.95;
 export const STEP = (2 * Math.PI) / 36;
 export const INNER_RING_COUNT = 24;
