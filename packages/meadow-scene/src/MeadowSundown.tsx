@@ -3189,16 +3189,20 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 			else { k.zoomT = 1; k.aimT.set(0, 0) }
 		}
 		if (extZoomOn && !extZoomSettled) {
-			// The epsilon check is the fast path on a device that's actually
-			// keeping up; the wall-clock ceiling is what actually bounds this,
-			// since `step`'s own dt is clamped (see `frame`'s `dt = Math.min(0.05,
-			// ...)` below) - on a slow/throttled draw rate the ease's simulated
-			// time crawls even though real time doesn't, so epsilon convergence
-			// alone could take far longer in wall-clock terms than it looks like
-			// it should, leaving the handoff feeling stuck.
+			// The wall-clock ceiling bounds the worst case, since `step`'s own
+			// dt is clamped (see `frame`'s `dt = Math.min(0.05, ...)` below) -
+			// on a slow/throttled draw rate the ease's simulated time crawls
+			// even though real time doesn't, so epsilon convergence alone
+			// could take far longer in wall-clock terms than it looks like it
+			// should. The floor below it does the opposite job: on a fast
+			// draw rate the ease can numerically converge in well under a
+			// second, which is too quick for a visitor to actually notice
+			// the zoom starting and scroll back up to cancel it - holding
+			// the commit open for at least this long keeps that window
+			// consistent regardless of how fast the device renders.
+			const elapsed = performance.now() - extZoomStartedAt
 			const closeEnough = Math.abs(k.zoom - k.zoomT) < 0.01 && k.aim.distanceTo(k.aimT) < 0.01
-			const timedOut = performance.now() - extZoomStartedAt > 2200
-			if (closeEnough || timedOut) { extZoomSettled = true; onZoomSettled?.() }
+			if ((closeEnough && elapsed > 1200) || elapsed > 2200) { extZoomSettled = true; onZoomSettled?.() }
 		}
 		if (k.ptr.on && k.intro > 0.35) {
 			const r = readRect(); k.ptr.x = (k.ptr.px - r.left) / Math.max(1, r.width)
