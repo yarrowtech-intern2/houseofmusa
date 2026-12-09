@@ -46,11 +46,11 @@ export function EditorialHero({
         {ghostWord}
       </span>
 
-      <div className="relative z-10 max-w-3xl">
+      <div className="relative z-10 max-w-6xl">
         <p className="text-xs uppercase tracking-[0.3em] text-black/50">{eyebrow}</p>
         <h1
           ref={titleRef}
-          className="mt-6 font-display text-display-2xl font-semibold leading-[0.95] tracking-tight text-black"
+          className="mt-6 break-words font-display text-display-2xl font-semibold leading-[0.95] tracking-tight text-primary"
         >
           {title}
         </h1>

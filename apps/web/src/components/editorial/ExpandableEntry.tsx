@@ -59,15 +59,17 @@ export function ExpandableEntry({
     <article
       ref={cardRef}
       className={cn(
-        "flex shrink-0 flex-col border border-black/10 bg-white/50 p-8 backdrop-blur-sm sm:p-10",
+        "flex shrink-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/50 p-8 backdrop-blur-sm sm:p-10 lg:min-h-[26rem]",
         className,
       )}
     >
       <span className="text-5xl font-black leading-none text-black/10 sm:text-6xl">{index}</span>
 
-      {eyebrow ? <p className="mt-6 text-xs uppercase tracking-[0.25em] text-black/50">{eyebrow}</p> : null}
+      {eyebrow ? <p className="mt-6 truncate text-xs uppercase tracking-[0.25em] text-black/50">{eyebrow}</p> : null}
 
-      <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl">{title}</h3>
+      <h3 className="mt-3 line-clamp-2 break-words font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl">
+        {title}
+      </h3>
 
       <p className="mt-4 line-clamp-3 text-sm text-black/60 sm:text-base">{summary}</p>
 

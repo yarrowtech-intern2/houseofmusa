@@ -3382,6 +3382,17 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		at.compile(qo, cn)
 	}
 
+	// Mobile browser chrome (address bar / tab strip) grows and shrinks the
+	// visual viewport as the page scrolls, which changes a `position: fixed;
+	// inset: 0` host's clientHeight on nearly every frame of that animation.
+	// Without debouncing, each of those steps was treated as a real resize -
+	// tearing down and rebuilding every render target (buildTargets(), a
+	// handful of GPU allocations) mid-scroll, which is exactly the kind of
+	// stall that reads as "janky" while scrolling on a phone. The canvas
+	// already stretches to fill `host` via CSS (vn.style.width/height =
+	// "100%"), so rendering at the previous backing resolution for a few
+	// hundred ms while the chrome settles is visually seamless.
+	let resizeTimer: ReturnType<typeof setTimeout> | null = null
 	let raf = 0, last = -1, alive = true; let lastProps: Resolved | null = null
 	const frame = (now: number) => {
 		if (!alive) return
@@ -3403,7 +3414,12 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		}
 		const key = `${host.clientWidth}x${host.clientHeight}`
 		if (key !== sizeKey) {
-			sizeKey = key; resize()
+			sizeKey = key
+			if (resizeTimer) clearTimeout(resizeTimer)
+			resizeTimer = setTimeout(() => {
+				resizeTimer = null
+				if (alive) resize()
+			}, 180)
 		}
 		// Reduced motion: hold still, and draw only while something is being changed.
 		if (reduce && now - awake > 1500) return
@@ -3419,7 +3435,8 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	vn.addEventListener("webglcontextrestored", onRestored)
 
 	return () => {
-		alive = false; cancelAnimationFrame(raf); timers.forEach((id) => clearTimeout(id)); ro?.disconnect()
+		alive = false; cancelAnimationFrame(raf); timers.forEach((id) => clearTimeout(id)); if (resizeTimer) clearTimeout(resizeTimer)
+		ro?.disconnect()
 		io?.disconnect(); window.removeEventListener("pointermove", onMove)
 		window.removeEventListener("pointerdown", onDown)
 		window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onUp)
