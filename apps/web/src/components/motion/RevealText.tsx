@@ -16,6 +16,8 @@ export interface RevealTextProps {
   /** Play once on mount (hero) vs. on scroll into view (story sections). */
   trigger?: "immediate" | "scroll";
   delay?: number;
+  /** Fires once the reveal finishes (immediately, if reduced motion is on). */
+  onComplete?: () => void;
 }
 
 /**
@@ -36,6 +38,7 @@ export function RevealText({
   mode = "word",
   trigger = "scroll",
   delay = 0,
+  onComplete,
 }: RevealTextProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const reducedMotion = useReducedMotion();
@@ -48,6 +51,7 @@ export function RevealText({
 
     if (reducedMotion) {
       gsap.set(spans, { yPercent: 0, opacity: 1 });
+      onComplete?.();
       return;
     }
 
@@ -62,6 +66,7 @@ export function RevealText({
           ease: "power4.out",
           stagger: mode === "word" ? 0.08 : 0.02,
           delay,
+          onComplete,
         },
       );
 
@@ -76,6 +81,7 @@ export function RevealText({
     }, containerRef);
 
     return () => ctx.revert();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion, trigger, mode, delay]);
 
   return createElement(

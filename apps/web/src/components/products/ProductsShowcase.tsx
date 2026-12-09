@@ -9,6 +9,7 @@ import { CATEGORY_LABELS } from "@/lib/productCategories";
 import { EditorialHero } from "@/components/editorial/EditorialHero";
 import { HorizontalShowcase } from "@/components/editorial/HorizontalShowcase";
 import { ExpandableEntry } from "@/components/editorial/ExpandableEntry";
+import { NeonScrollLight } from "@/components/motion/NeonScrollLight";
 
 export function ProductsShowcase({ products }: { products: Product[] }) {
   const [liveProducts, setLiveProducts] = useState(products);
@@ -34,6 +35,7 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
 
   return (
     <main className="min-h-screen bg-[#dedede] text-black">
+      <NeonScrollLight />
       <EditorialHero
         eyebrow="Products"
         ghostWord="Products"
@@ -55,7 +57,7 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
               title={product.name}
               summary={product.tagline}
               revealDelay={Math.min(index * 0.06, 0.4)}
-              className="w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
               expanded={
                 <div className="flex flex-col gap-6">
                   <p className="text-sm text-black/70 sm:text-base">{product.description}</p>

@@ -111,6 +111,15 @@ export interface MeadowSundownProps {
 	 * (and fires onReady immediately) if the file is known absent, rather
 	 * than attempting and failing a load. Defaults to true. */
 	hasModel?: boolean
+	/** External zoom trigger for the home page's scroll-to-bottom → gallery
+	 * handoff: true eases the camera in on the house (the same framing the
+	 * click-to-zoom interaction uses); setting it back to false before the
+	 * ease settles eases back out. Independent of `interaction.zoom` - works
+	 * even when that click interaction is disabled. */
+	zoomToHouse?: boolean
+	/** Fires once per true→settled transition of `zoomToHouse` above. Not
+	 * fired by the click-to-zoom interaction. */
+	onZoomSettled?: () => void
 }
 
 const REF_W = 1200
@@ -1841,11 +1850,11 @@ const dirOf = (az: number, el: number) => {
 interface Resolved {
 	meadow: MeadowParts; season: SeasonName; weather: WeatherOpts; grass: GrassOpts; sc: SeasonColors; tree: TreeOpts
 	vehicle: VehicleOpts; sky: SkyOpts; placement: Placement; intro: boolean; act: InteractionOpts; day: DayOpts; wind: WindOpts
-	adv: AdvancedOpts
+	adv: AdvancedOpts; zoomToHouse: boolean
 }
 
 // The whole scene: built once per WebGL context, driven by the live props.
-function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { current: Resolved }, restore: () => void, onReady?: () => void, hasModel = true): (() => void) | undefined {
+function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { current: Resolved }, restore: () => void, onReady?: () => void, hasModel = true, onZoomSettled?: () => void): (() => void) | undefined {
 	let at: THREE.WebGLRenderer
 	try {
 		at = new THREE.WebGLRenderer({ canvas: vn, antialias: false, alpha: false, stencil: false, powerPreference: "low-power", preserveDrawingBuffer: false })
@@ -3134,6 +3143,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 
 	// ── one frame ──
 	const ed = new THREE.Matrix4(); const sunTmp = V3(), fwdTmp = V3(); let lastShadow = -1
+	let extZoomOn = false, extZoomSettled = false, extZoomStartedAt = 0
 	const step = (n: number) => {
 		const p = propsRef.current; k.time += n; const e = k.time; q.uTime.value = e; k.intro = Math.min(1, k.intro + n / 5.2)
 		if (p.day.scroll === "page" && scrollDirty) {
@@ -3167,6 +3177,29 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 		k.gust *= Math.exp(-n * 0.55)
 		q.uWind.value = (k.windBase * sstep(0, 1, k.intro * 1.3) * (clamp(p.wind.strength, 0, 10) / 5) + k.gust * 0.55) * (0.85 + 0.15 * Math.sin(e * 0.21))
 		jc(n); Xe.updateMatrixWorld()
+		// Scroll-to-gallery handoff (home page scrolling past the last story
+		// section): drives the same camera-ease primitive the click-to-zoom
+		// interaction uses, but independently of it, and reversibly - the
+		// host flips `zoomToHouse` back off (scroll back up) any time before
+		// onZoomSettled fires, which eases the camera back out instead of
+		// committing to a route change.
+		if (p.zoomToHouse !== extZoomOn) {
+			extZoomOn = p.zoomToHouse; extZoomSettled = false
+			if (extZoomOn) { lookAtPoint(le.inside.clone(), 3.0); extZoomStartedAt = performance.now() }
+			else { k.zoomT = 1; k.aimT.set(0, 0) }
+		}
+		if (extZoomOn && !extZoomSettled) {
+			// The epsilon check is the fast path on a device that's actually
+			// keeping up; the wall-clock ceiling is what actually bounds this,
+			// since `step`'s own dt is clamped (see `frame`'s `dt = Math.min(0.05,
+			// ...)` below) - on a slow/throttled draw rate the ease's simulated
+			// time crawls even though real time doesn't, so epsilon convergence
+			// alone could take far longer in wall-clock terms than it looks like
+			// it should, leaving the handoff feeling stuck.
+			const closeEnough = Math.abs(k.zoom - k.zoomT) < 0.01 && k.aim.distanceTo(k.aimT) < 0.01
+			const timedOut = performance.now() - extZoomStartedAt > 2200
+			if (closeEnough || timedOut) { extZoomSettled = true; onZoomSettled?.() }
+		}
 		if (k.ptr.on && k.intro > 0.35) {
 			const r = readRect(); k.ptr.x = (k.ptr.px - r.left) / Math.max(1, r.width)
 			k.ptr.y = (k.ptr.py - r.top) / Math.max(1, r.height); const s = groundUnder(k.ptr.px, k.ptr.py)
@@ -3451,7 +3484,7 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 }
 
 export function MeadowSundown(props: MeadowSundownProps) {
-	const { background = "#0b0d10", style, onReady, hasModel = true } = props
+	const { background = "#0b0d10", style, onReady, hasModel = true, onZoomSettled } = props
 	const live: Resolved = {
 		meadow: { ...DEFAULT_MEADOW, ...props.meadow },
 		season: props.season || DEFAULT_SEASON,
@@ -3467,6 +3500,7 @@ export function MeadowSundown(props: MeadowSundownProps) {
 		day: { ...DEFAULT_DAY, ...props.day },
 		wind: { ...DEFAULT_WIND, ...props.wind },
 		adv: { ...DEFAULT_ADVANCED, ...props.advanced },
+		zoomToHouse: props.zoomToHouse ?? false,
 	}
 	const hostRef = useRef<HTMLDivElement>(null)
 	const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -3474,12 +3508,22 @@ export function MeadowSundown(props: MeadowSundownProps) {
 	propsRef.current = live
 	const onReadyRef = useRef(onReady)
 	onReadyRef.current = onReady
+	const onZoomSettledRef = useRef(onZoomSettled)
+	onZoomSettledRef.current = onZoomSettled
 	const [epoch, setEpoch] = useState(0)
 
 	useEffect(() => {
 		const host = hostRef.current, vn = canvasRef.current
 		if (!host || !vn) return
-		return runMeadow(host, vn, propsRef, () => setEpoch((v) => v + 1), () => onReadyRef.current?.(), hasModel)
+		return runMeadow(
+			host,
+			vn,
+			propsRef,
+			() => setEpoch((v) => v + 1),
+			() => onReadyRef.current?.(),
+			hasModel,
+			() => onZoomSettledRef.current?.(),
+		)
 	}, [epoch, hasModel])
 
 	return (

@@ -24,7 +24,15 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const pathname = usePathname();
 
   useEffect(() => {
-    if (reducedMotion || isTouch || pathname === "/about") return;
+    // /gallery's entire UI is position:fixed chrome over a persistent R3F
+    // canvas (see GalleryDomChrome) - zero-height document, its own nested
+    // overflow-y-auto scroll containers for the list/project overlays, and
+    // wheel input doubling as 3D walk-mode camera movement. A page-level
+    // Lenis instance has nothing to virtually-scroll there, but still
+    // intercepts and swallows every wheel event before those nested
+    // containers (or the 3D canvas) see it - so it's excluded exactly like
+    // /about, which has the same "owns its own scroll" shape.
+    if (reducedMotion || isTouch || pathname === "/about" || pathname === "/gallery") return;
 
     const lenis = new Lenis({
       duration: 1.2,

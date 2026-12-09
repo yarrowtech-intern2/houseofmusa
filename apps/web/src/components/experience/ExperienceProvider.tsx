@@ -1,13 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ContactDetails, HomepageContent, MeadowSceneSetting } from "@hausofmusa/types";
 import { ArrivalSequence } from "@/components/loader/ArrivalSequence";
 import { HeroOverlay } from "@/components/home/HeroOverlay";
 import { StorySection } from "@/components/home/StorySection";
-import { EnterGalleryButton } from "@/components/home/EnterGalleryButton";
 import { MeadowControls, type MeadowSceneConfig } from "@/components/home/MeadowControls";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { GalleryDomChrome, type GalleryDomChromeApi } from "@/components/gallery/GalleryDomChrome";
@@ -15,6 +14,7 @@ import { GALLERY_PRODUCTS_FALLBACK } from "@/three/gallery-rotunda/galleryProduc
 import type { GalleryPoseApi } from "@/three/gallery-rotunda/useGalleryPose";
 import { getPublicSettings } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const ExperienceCanvas = dynamic(() => import("@/three/scenes/ExperienceCanvas").then((m) => m.ExperienceCanvas), {
   ssr: false,
@@ -40,6 +40,7 @@ export function ExperienceProvider({
   meadowScene: MeadowSceneSetting;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const isExperienceRoute = EXPERIENCE_PATHS.has(pathname);
   const homeActive = pathname === "/";
   const galleryActive = pathname === "/gallery";
@@ -59,6 +60,62 @@ export function ExperienceProvider({
   // default. Day and weather otherwise drift on their own (MeadowSundown's
   // "auto" modes); this just lets a visitor override that drift live.
   const [meadowConfig, setMeadowConfig] = useState<MeadowSceneConfig>(meadowScene);
+
+  // Scroll-to-gallery handoff: no footer on home anymore, so reaching the
+  // bottom of the story content (where it used to sit) eases the camera in
+  // on the house instead, then hands off to /gallery once that settles.
+  // Tracks live scroll position rather than a one-shot "hit bottom" flag so
+  // scrolling back up before the ease finishes reverses it cleanly (see the
+  // matching zoomToHouse watcher in MeadowSundown's frame loop).
+  const [zoomToHouse, setZoomToHouse] = useState(false);
+  const hasHandedOffRef = useRef(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    // Reduced-motion visitors keep an explicit way into the gallery (the
+    // nav bar's own "Gallery" link) - this scroll-driven camera animation
+    // just never engages for them, rather than forcing it or skipping
+    // straight to navigation.
+    if (!homeActive || reducedMotion) return;
+    // A momentum overscroll that taps the bottom and bounces back (or a
+    // quick scroll-to-correct) shouldn't start the zoom at all - only
+    // committing to it once the visitor has genuinely held at the bottom
+    // for a beat keeps "scroll back up cancels it" meaningful in practice,
+    // on top of the ease itself (in MeadowSundown) still being reversible
+    // for as long as it's running.
+    let holdTimer: number | null = null;
+    const clearHold = () => {
+      if (holdTimer !== null) {
+        window.clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    };
+    const checkBottom = () => {
+      if (hasHandedOffRef.current) return;
+      const doc = document.documentElement;
+      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 2;
+      if (atBottom) {
+        if (holdTimer === null) holdTimer = window.setTimeout(() => setZoomToHouse(true), 350);
+      } else {
+        clearHold();
+        setZoomToHouse(false);
+      }
+    };
+    checkBottom();
+    window.addEventListener("scroll", checkBottom, { passive: true });
+    window.addEventListener("resize", checkBottom);
+    return () => {
+      clearHold();
+      window.removeEventListener("scroll", checkBottom);
+      window.removeEventListener("resize", checkBottom);
+    };
+  }, [homeActive, reducedMotion]);
+
+  const handleZoomSettled = useCallback(() => {
+    if (hasHandedOffRef.current) return;
+    hasHandedOffRef.current = true;
+    router.push("/gallery");
+  }, [router]);
 
   const galleryPoseApiRef = useRef<GalleryPoseApi | null>(null);
   const galleryInputActiveRef = useRef(true);
@@ -123,6 +180,8 @@ export function ExperienceProvider({
             day={meadowConfig.day}
             wind={meadowConfig.wind}
             advanced={meadowConfig.advanced}
+            zoomToHouse={zoomToHouse}
+            onZoomSettled={handleZoomSettled}
           />
         </div>
       )}
@@ -151,10 +210,12 @@ export function ExperienceProvider({
           // positioned box here - even an empty/transparent one, even just
           // <main>'s own box - swallows mouse moves before they reach it,
           // killing the grass-brush hover effect. Every child that actually
-          // needs clicks (the curtain while it's up, story content, the
-          // footer) opts back in with its own pointer-events-auto; only the
-          // hero wrapper (decorative outside of HeroOverlay's own CTA
-          // buttons, which already opt in internally) stays pass-through.
+          // needs clicks (the curtain while it's up, story content) opts
+          // back in with its own pointer-events-auto; only the hero wrapper
+          // (decorative outside of HeroOverlay's own CTA buttons, which
+          // already opt in internally) stays pass-through. No footer here -
+          // scrolling past the story content hands off to /gallery instead
+          // (see zoomToHouse/handleZoomSettled above).
           <main className="relative pointer-events-none">
             <ArrivalSequence sceneReady={sceneReady} onComplete={handleArrivalComplete} />
 
@@ -166,14 +227,6 @@ export function ExperienceProvider({
               {liveHomepageContent.storySections.map((section, index) => (
                 <StorySection key={`${section.eyebrow}-${index}`} {...section} />
               ))}
-            </div>
-
-            <div className="relative z-0 pointer-events-auto">
-              <EnterGalleryButton />
-            </div>
-
-            <div className="pointer-events-auto">
-              <SiteFooter contactDetails={liveContactDetails} />
             </div>
           </main>
         ) : (

@@ -10,6 +10,7 @@ import { EditorialHero } from "@/components/editorial/EditorialHero";
 import { HorizontalShowcase } from "@/components/editorial/HorizontalShowcase";
 import { ExpandableEntry } from "@/components/editorial/ExpandableEntry";
 import { ApplicationForm } from "@/components/careers/ApplicationForm";
+import { NeonScrollLight } from "@/components/motion/NeonScrollLight";
 
 export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
   const [liveRoles, setLiveRoles] = useState(roles);
@@ -35,6 +36,7 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
 
   return (
     <main className="min-h-screen bg-[#dedede] text-black">
+      <NeonScrollLight />
       <EditorialHero
         eyebrow="Careers"
         ghostWord="Careers"
@@ -56,7 +58,7 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
               title={role.title}
               summary={role.description}
               revealDelay={Math.min(index * 0.06, 0.4)}
-              className="w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
               expanded={
                 <div className="flex flex-col gap-6">
                   <p className="text-sm text-black/70 sm:text-base">{role.description}</p>

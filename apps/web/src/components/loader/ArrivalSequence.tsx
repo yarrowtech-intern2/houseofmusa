@@ -137,7 +137,7 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
       className="pointer-events-auto fixed inset-0 z-[100] flex min-h-dvh flex-col items-center justify-center overflow-hidden text-primary-foreground"
     >
       <CurtainLayers ref={curtainRef} className="absolute inset-0">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden text-center font-display text-[18vw] font-semibold leading-none text-black/[0.055] sm:text-[15vw]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 text-center font-display text-[18vw] font-semibold leading-none text-black/[0.055] sm:text-[15vw]">
           HAUSOFMUSA
         </div>
       </CurtainLayers>

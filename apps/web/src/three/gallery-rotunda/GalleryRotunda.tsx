@@ -48,6 +48,19 @@ export function GalleryRotunda({
     activeRef.current = active;
   }, [active]);
 
+  // A second click on an already-focused frame should open that project's
+  // live site directly, not the in-room detail overlay - except for a
+  // product with no url yet (comingSoon), which still falls through to the
+  // overlay since there's nowhere else to send the click.
+  function handleOpenProject(idx: number, fromRect: ScreenRect) {
+    const product = products[idx];
+    if (product?.url) {
+      window.open(product.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    onOpenProject?.(idx, fromRect);
+  }
+
   useGalleryPose({
     apiRef,
     printGroupsRef,
@@ -55,7 +68,7 @@ export function GalleryRotunda({
     inputActiveRef,
     activeRef,
     reducedMotion,
-    callbacks: { onHintFocusChange, onOverPrintChange, onOpenProject },
+    callbacks: { onHintFocusChange, onOverPrintChange, onOpenProject: handleOpenProject },
   });
 
   useEffect(() => {

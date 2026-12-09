@@ -61,9 +61,23 @@ module.exports = {
           "0%": { opacity: "0", transform: "translateY(24px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        // Irregular stops (not a smooth sine) so it reads as a current
+        // flickering, not a breathing/pulsing animation.
+        "neon-flicker": {
+          "0%, 100%": { opacity: "1" },
+          "8%": { opacity: "0.82" },
+          "14%": { opacity: "1" },
+          "29%": { opacity: "0.9" },
+          "37%": { opacity: "1" },
+          "58%": { opacity: "0.78" },
+          "63%": { opacity: "1" },
+          "81%": { opacity: "0.93" },
+          "86%": { opacity: "1" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "neon-flicker": "neon-flicker 3.2s ease-in-out infinite",
       },
     },
   },
