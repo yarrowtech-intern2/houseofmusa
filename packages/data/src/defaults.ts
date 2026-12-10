@@ -48,7 +48,7 @@ export const defaultHomepageContent: HomepageContent = {
 };
 
 export const defaultContactDetails: ContactDetails = {
-  email: "hello@hausofmusa.com",
+  email: "official@houseofmusa.co.in",
   phone: "",
   location: "Remote-first",
   address: "",

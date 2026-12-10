@@ -52,7 +52,9 @@ export function CtaSection({ prompt, linkHref, linkLabel }: { prompt: ReactNode;
           lit ? "text-primary/40" : "text-black/[0.07]",
         )}
       />
-      <p className="relative max-w-xl text-2xl font-semibold tracking-tight text-black sm:text-3xl">{prompt}</p>
+      <p className="relative max-w-2xl break-words text-display-xl font-semibold leading-[0.95] tracking-tight text-black/60 sm:max-w-3xl lg:max-w-4xl">
+        {prompt}
+      </p>
       <Link href={linkHref} className="relative text-sm font-medium uppercase tracking-[0.2em] text-black underline underline-offset-4">
         {linkLabel}
       </Link>

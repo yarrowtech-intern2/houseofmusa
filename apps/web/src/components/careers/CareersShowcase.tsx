@@ -60,6 +60,7 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
               summary={role.description}
               revealDelay={Math.min(index * 0.06, 0.4)}
               className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              titleClassName="font-sans font-bold tracking-[-1px]"
               expanded={
                 <div className="flex flex-col gap-6">
                   <p className="text-sm text-black/70 sm:text-base">{role.description}</p>
@@ -124,8 +125,8 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
 
       <CtaSection
         prompt={<>Don&rsquo;t see a role that fits? We still want to hear from you.</>}
-        linkHref="mailto:hello@hausofmusa.com"
-        linkLabel="hello@hausofmusa.com"
+        linkHref="mailto:official@houseofmusa.co.in"
+        linkLabel="official@houseofmusa.co.in"
       />
     </main>
   );

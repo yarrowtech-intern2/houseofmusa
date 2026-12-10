@@ -1164,9 +1164,9 @@ export function About2Experience() {
             <div className="about-footer__eyebrow">Project inquiries</div>
             <a
               className="about-footer__contact-link"
-              href="mailto:hello@hausofmusa.com"
+              href="mailto:official@houseofmusa.co.in"
             >
-              hello@hausofmusa.com
+              official@houseofmusa.co.in
             </a>
 
             <div className="about-footer__eyebrow">Build with us</div>
