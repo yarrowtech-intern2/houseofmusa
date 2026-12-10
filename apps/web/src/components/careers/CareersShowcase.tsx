@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { EditorialHero } from "@/components/editorial/EditorialHero";
 import { HorizontalShowcase } from "@/components/editorial/HorizontalShowcase";
 import { ExpandableEntry } from "@/components/editorial/ExpandableEntry";
+import { CtaSection } from "@/components/editorial/CtaSection";
 import { ApplicationForm } from "@/components/careers/ApplicationForm";
 import { NeonScrollLight } from "@/components/motion/NeonScrollLight";
 
@@ -121,17 +122,11 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
         </HorizontalShowcase>
       )}
 
-      <section className="flex flex-col items-start gap-6 px-6 py-32 sm:px-12 lg:px-24">
-        <p className="max-w-xl text-2xl font-semibold tracking-tight text-black sm:text-3xl">
-          Don&rsquo;t see a role that fits? We still want to hear from you.
-        </p>
-        <a
-          href="mailto:hello@hausofmusa.com"
-          className="text-sm font-medium uppercase tracking-[0.2em] text-black underline underline-offset-4"
-        >
-          hello@hausofmusa.com
-        </a>
-      </section>
+      <CtaSection
+        prompt={<>Don&rsquo;t see a role that fits? We still want to hear from you.</>}
+        linkHref="mailto:hello@hausofmusa.com"
+        linkLabel="hello@hausofmusa.com"
+      />
     </main>
   );
 }

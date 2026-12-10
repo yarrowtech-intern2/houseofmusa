@@ -15,13 +15,17 @@ export type CurtainLayerRefs = (HTMLDivElement | null)[];
  * Renders the stacked color panels for a multilayer curtain reveal. Exposes
  * the panel elements via `ref` so a parent can drive a single GSAP timeline
  * (staggering the clip-path across panels) alongside its own content tweens.
+ *
+ * `revealed` picks the panels' resting clip-path: bottom-anchored and
+ * collapsed to zero height, ready to grow upward off the bottom edge for a
+ * route-transition cover animation (see RouteTransitionProvider).
  */
 export const CurtainLayers = forwardRef<
   CurtainLayerRefs,
   { className?: string; children?: ReactNode; revealed?: boolean }
 >(function CurtainLayers({ className, children, revealed = false }, ref) {
   const layerEls = useRef<CurtainLayerRefs>([]);
-  const restingClip = revealed ? "inset(0% 0% 100% 0%)" : "inset(0% 0% 0% 0%)";
+  const restingClip = revealed ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 0% 0%)";
 
   useImperativeHandle(ref, () => layerEls.current, []);
 

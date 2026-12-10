@@ -11,11 +11,17 @@ gsap.registerPlugin(ScrollTrigger);
 // Clears the fixed nav (SiteNav is h-auto but sits at inset-x-0 top-0 with
 // generous padding) so the cord visibly drops out from underneath it.
 const TOP_OFFSET = 96;
-// Intro/outro are fractions of total page-scroll progress, not pixels: the
-// cord fades/grows in over the first 4%, and dissolves into the footer over
-// the last 12% - whatever those translate to in px on a given page length.
+// Intro is a fraction of total page-scroll progress: the cord fades/grows
+// in over the first 4%, whatever that translates to in px on a given page
+// length. The outro (dissolving into the footer) is NOT a fixed fraction -
+// see `getOutroWindow` - because the fraction of the page the footer
+// occupies varies hugely by layout: HorizontalShowcase only pins (and
+// therefore inflates total page height) at >=1024px, so the same footer
+// height is a much bigger slice of a much shorter mobile page. A fixed
+// "last 12%" window tuned against a long, pinned desktop page started the
+// footer's own blend before the cord was anywhere near it on mobile.
 const INTRO_END = 0.04;
-const OUTRO_START = 0.88;
+const OUTRO_FALLBACK_START = 0.88;
 // How far sideways the cord arcs while passing directly over an obstacle,
 // and how far past the obstacle's own edges that arc starts ramping in/out.
 const MAX_BEND = 72;
@@ -43,6 +49,25 @@ function smoothstep(t: number) {
 
 function clamp01(x: number) {
   return Math.min(Math.max(x, 0), 1);
+}
+
+// Total-page-progress fraction at which the footer's top (start) and bottom
+// (end) edges reach the viewport's bottom edge - i.e. the exact same
+// scroll positions that drive the footer's OWN "top bottom" -> "bottom
+// bottom" blend trigger in SiteFooter. Using the footer's real measured
+// position (not a fixed guess) is what keeps the cord's fade-out in sync
+// with the footer's flood on any page length, pinned or not.
+function getOutroWindow(footerEl: Element | null) {
+  if (!footerEl) return { start: OUTRO_FALLBACK_START, end: 1 };
+
+  const rect = footerEl.getBoundingClientRect();
+  const footerTopDoc = rect.top + window.scrollY;
+  const footerBottomDoc = rect.bottom + window.scrollY;
+  const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+
+  const start = clamp01((footerTopDoc - window.innerHeight) / maxScroll);
+  const end = Math.max(clamp01((footerBottomDoc - window.innerHeight) / maxScroll), start + 0.02);
+  return { start, end };
 }
 
 // Sideways offset at a given Y, plus which obstacle (if any card) the cord
@@ -169,6 +194,13 @@ export function NeonScrollLight() {
   const bulbGlowRef = useRef<SVGCircleElement>(null);
   const bulbCoreRef = useRef<SVGCircleElement>(null);
   const trailGradientRef = useRef<SVGLinearGradientElement>(null);
+  // Touch's per-layer fade gradients - used directly as each path's `stroke`
+  // instead of desktop's single shared mask, so there's no separate
+  // compositing pass and no blur: the fade-to-transparent is just baked
+  // into the gradient's own stops, in that layer's own color.
+  const touchOuterGradientRef = useRef<SVGLinearGradientElement>(null);
+  const touchInnerGradientRef = useRef<SVGLinearGradientElement>(null);
+  const touchCoreGradientRef = useRef<SVGLinearGradientElement>(null);
   const reducedMotion = useReducedMotion();
   const isTouch = useIsTouchDevice();
 
@@ -232,8 +264,9 @@ export function NeonScrollLight() {
         const tip = points[points.length - 1] ?? { x: anchorX, y: bulbY };
         const prev = points[points.length - 2] ?? tip;
 
+        const outroWindow = getOutroWindow(footerEl);
         const introVisibility = Math.min(p / INTRO_END, 1);
-        const outroVisibility = 1 - Math.min(Math.max((p - OUTRO_START) / (1 - OUTRO_START), 0), 1);
+        const outroVisibility = 1 - clamp01((p - outroWindow.start) / (outroWindow.end - outroWindow.start));
         const visibility = introVisibility * outroVisibility;
 
         haloOuterRef.current?.setAttribute("d", d);
@@ -242,9 +275,20 @@ export function NeonScrollLight() {
         haloOuterRef.current?.setAttribute("stroke-width", String(14 + smoothedSpeed * 9));
         haloOuterRef.current?.setAttribute("stroke-opacity", String(0.32 + smoothedSpeed * 0.3));
 
-        // Touch doesn't render the trail-fade mask at all (see JSX below),
-        // so these writes would just be wasted work there.
-        if (!isTouch) {
+        // Desktop fades the trail via one shared mask gradient; touch fades
+        // it via three per-layer gradients used directly as `stroke` (see
+        // JSX) - same tail-to-head coordinates either way, just applied to
+        // different elements, so only one of these two blocks does
+        // anything per frame.
+        if (isTouch) {
+          const gradients = [touchOuterGradientRef, touchInnerGradientRef, touchCoreGradientRef];
+          for (const ref of gradients) {
+            ref.current?.setAttribute("x1", String(anchorX));
+            ref.current?.setAttribute("y1", String(tailStartY));
+            ref.current?.setAttribute("x2", String(anchorX));
+            ref.current?.setAttribute("y2", String(bulbY));
+          }
+        } else {
           trailGradientRef.current?.setAttribute("x1", String(anchorX));
           trailGradientRef.current?.setAttribute("y1", String(tailStartY));
           trailGradientRef.current?.setAttribute("x2", String(anchorX));
@@ -266,7 +310,7 @@ export function NeonScrollLight() {
         // Handed off before the fade-out starts, so the footer's pool
         // lands wherever the cord last visibly was, not wherever its
         // now-invisible tail happens to drift to afterward.
-        if (footerEl && p < OUTRO_START) {
+        if (footerEl && p < outroWindow.start) {
           footerEl.style.setProperty("--pool-x", `${(tip.x / window.innerWidth) * 100}%`);
         }
 
@@ -298,11 +342,13 @@ export function NeonScrollLight() {
 
   // Touch (phones, and touch tablets) skips every GPU-costly piece: the two
   // feGaussianBlur filters (recomputed every scroll frame since the path's
-  // `d` changes constantly - the single most expensive part of this effect),
-  // and the trail-fade mask/gradient (a whole extra compositing pass). The
-  // halo still reads as a glow from its own stacked, semi-transparent
-  // strokes/gradients alone - just with a slightly crisper edge instead of a
-  // soft blur, and a hard-cut tail instead of a fading one.
+  // `d` changes constantly - the single most expensive part of this effect)
+  // and the mask (a whole extra compositing pass). The comet fade still
+  // happens - via three plain per-layer gradients used as each path's own
+  // `stroke`, cheaper than either a blur or a mask since it's just a paint
+  // shader, no extra rasterization pass - so the tail still softly dissolves
+  // instead of cutting off hard, it's just a touch crisper-edged than
+  // desktop's blurred version.
   return (
     // z-0, not stacked above content: the cards (bumped to z-10 where they're
     // rendered) sit above this, so the cord visibly passes behind/under them
@@ -332,7 +378,27 @@ export function NeonScrollLight() {
           <stop offset="0%" stopColor="#FF6F00" stopOpacity="0.6" />
           <stop offset="100%" stopColor="#FF6F00" stopOpacity="0" />
         </radialGradient>
-        {!isTouch && (
+        {isTouch ? (
+          <>
+            {/* Each gradient fades 0 -> full opacity in that layer's own
+                color, tail to head - the fade shape lives entirely in the
+                gradient stops, while each path's own stroke-opacity
+                attribute still carries the overall intensity (including the
+                velocity brightening on the outer layer), same as desktop. */}
+            <linearGradient ref={touchOuterGradientRef} id="neon-touch-outer" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FF6F00" stopOpacity="0" />
+              <stop offset="100%" stopColor="#FF6F00" stopOpacity="1" />
+            </linearGradient>
+            <linearGradient ref={touchInnerGradientRef} id="neon-touch-inner" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FF8A2B" stopOpacity="0" />
+              <stop offset="100%" stopColor="#FF8A2B" stopOpacity="1" />
+            </linearGradient>
+            <linearGradient ref={touchCoreGradientRef} id="neon-touch-core" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF4E6" stopOpacity="0" />
+              <stop offset="100%" stopColor="#FFF4E6" stopOpacity="1" />
+            </linearGradient>
+          </>
+        ) : (
           <>
             {/* Drives the comet fade: transparent at the tail end, opaque at
                 the head. Coordinates are rewritten every tick to track the
@@ -353,7 +419,7 @@ export function NeonScrollLight() {
           <path
             ref={haloOuterRef}
             fill="none"
-            stroke="#FF6F00"
+            stroke={isTouch ? "url(#neon-touch-outer)" : "#FF6F00"}
             strokeWidth={14}
             strokeOpacity={0.32}
             strokeLinecap="round"
@@ -362,13 +428,21 @@ export function NeonScrollLight() {
           <path
             ref={haloInnerRef}
             fill="none"
-            stroke="#FF8A2B"
+            stroke={isTouch ? "url(#neon-touch-inner)" : "#FF8A2B"}
             strokeWidth={5}
             strokeOpacity={0.65}
             strokeLinecap="round"
             filter={isTouch ? undefined : "url(#neon-blur-inner)"}
           />
-          <path ref={coreRef} fill="none" stroke="#FFF4E6" strokeWidth={1.6} strokeOpacity={0.95} strokeLinecap="round" className="animate-neon-flicker" />
+          <path
+            ref={coreRef}
+            fill="none"
+            stroke={isTouch ? "url(#neon-touch-core)" : "#FFF4E6"}
+            strokeWidth={1.6}
+            strokeOpacity={0.95}
+            strokeLinecap="round"
+            className="animate-neon-flicker"
+          />
         </g>
         <circle
           ref={bulbGlowRef}

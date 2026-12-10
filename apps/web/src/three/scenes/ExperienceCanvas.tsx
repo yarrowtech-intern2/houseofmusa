@@ -42,6 +42,7 @@ export function ExperienceCanvas({
       dpr={DPR_BY_TIER[tier]}
       gl={{ antialias: tier !== "low", powerPreference: "high-performance" }}
       camera={{ fov: 32, near: 0.1, far: 250 }}
+      style={{ touchAction: "none" }}
     >
       <color attach="background" args={["#EBEBEB"]} />
       <fog attach="fog" args={["#EBEBEB", 60, 235]} />

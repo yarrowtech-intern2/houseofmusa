@@ -2,97 +2,109 @@ import { fromProductInput } from "../src/mappers";
 import { getAdminClient } from "./lib";
 
 /**
- * Placeholder catalog — one product per category so Products/Gallery have
- * something real to render against. Clearly generic copy, meant to be
- * replaced via the admin Products CRUD once real content exists (see
- * docs/ROADMAP.md phase 2).
+ * Real client products (see public/poster/links.md for the source list of
+ * names and live URLs) — category/order/featured are still loose buckets
+ * since these products predate the category taxonomy; techStack is left
+ * empty rather than guessed, since we don't have authoritative stack info
+ * per client project.
  */
 const PRODUCTS = [
   {
-    slug: "atlas-erp",
-    name: "Atlas ERP",
-    tagline: "Enterprise resource planning built for scale.",
+    slug: "eec",
+    name: "EEC",
+    tagline: "Electronic Educare",
     description:
-      "Atlas unifies inventory, finance, HR, and procurement into a single system of record, built for organizations that have outgrown spreadsheets and disconnected tools. Modular by design, so teams adopt what they need without a disruptive all-at-once rollout.",
+      "A digital platform for educational institutions, built to simplify the everyday administrative work behind running a school.",
     category: "erp",
-    techStack: ["Node.js", "PostgreSQL", "React", "Kubernetes"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889101/eec_fsw2bj.jpg",
+    liveDemoUrl: "https://eecdemo.vercel.app/",
     featured: true,
     order: 0,
   },
   {
-    slug: "orbit-saas",
-    name: "Orbit",
-    tagline: "Multi-tenant SaaS platform for subscription businesses.",
+    slug: "esportm",
+    name: "Esportm",
+    tagline: "AI-powered sports management system",
     description:
-      "Orbit handles the parts of running a SaaS business that aren't the product itself — billing, plan management, usage metering, and tenant isolation — so teams can focus on what makes their product different.",
+      "Esportm brings AI-assisted tools to sports organizations, helping teams and venues manage operations, scheduling, and performance in one place.",
     category: "saas",
-    techStack: ["Next.js", "Stripe", "PostgreSQL", "Redis"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889103/esportm_meljle.png",
+    liveDemoUrl: "https://esport-m-demo.vercel.app/",
     featured: true,
     order: 1,
   },
   {
-    slug: "ledger-enterprise",
-    name: "Ledger Enterprise",
-    tagline: "Financial operations software for regulated industries.",
-    description:
-      "Ledger brings audit trails, approval workflows, and compliance reporting to financial operations teams working under regulatory scrutiny, without forcing a switch away from existing accounting systems.",
+    slug: "matebid",
+    name: "Matebid",
+    tagline: "Funding platform",
+    description: "Matebid connects people and ideas with funding, built as a platform for raising and managing capital.",
     category: "enterprise-software",
-    techStack: [".NET", "SQL Server", "Azure", "React"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889104/final_qo0zft.png",
+    liveDemoUrl: "https://www.matebid.com/",
     featured: false,
     order: 2,
   },
   {
-    slug: "forge-custom",
-    name: "Forge",
-    tagline: "Bespoke software engineered around your workflow.",
+    slug: "yarrowtech",
+    name: "Yarrow Tech",
+    tagline: "IT services",
     description:
-      "Forge is our custom software practice's flagship engagement model: purpose-built internal tools designed around how a team actually works, rather than adapting the team's process to fit off-the-shelf software.",
+      "Yarrow Tech is the IT services practice behind these products: software engineering, infrastructure, and technical delivery for clients.",
     category: "custom-software",
-    techStack: ["TypeScript", "GraphQL", "MongoDB", "AWS"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889100/yt_ub6vgo.png",
+    liveDemoUrl: "https://yarrowtech.in/",
     featured: false,
     order: 3,
   },
   {
-    slug: "cortex-ai",
-    name: "Cortex",
-    tagline: "AI-ready infrastructure for production ML workloads.",
-    description:
-      "Cortex provides the infrastructure layer between a trained model and a production application — serving, versioning, monitoring, and scaling inference workloads without a dedicated ML platform team.",
+    slug: "ceoagent",
+    name: "CeoAgent",
+    tagline: "AI agent for automating tasks",
+    description: "CeoAgent is an AI agent built to take on and automate the day-to-day tasks that run a business.",
     category: "ai-infrastructure",
-    techStack: ["Python", "PyTorch", "Kubernetes", "Vector DB"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889100/ceoagent_v7owmv.png",
+    liveDemoUrl: "https://ceoagent.onrender.com/",
     featured: true,
     order: 4,
   },
   {
-    slug: "shift-transformation",
-    name: "Shift",
-    tagline: "A framework for modernizing legacy systems without downtime.",
-    description:
-      "Shift is our digital transformation methodology for organizations running critical operations on aging systems — incremental migration paths that keep the business running while the foundation underneath it changes.",
+    slug: "eretailms",
+    name: "Eretailms",
+    tagline: "AI-based retail management system",
+    description: "Eretailms gives retail businesses an AI-assisted system for managing inventory, sales, and day-to-day store operations.",
     category: "digital-transformation",
-    techStack: ["Node.js", "Kafka", "Docker", "Terraform"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889103/erms_i6rzkc.png",
+    liveDemoUrl: "https://eretailmsdemo.netlify.app/",
     featured: false,
     order: 5,
   },
   {
-    slug: "nimbus-cloud",
-    name: "Nimbus",
-    tagline: "Cloud infrastructure and DevOps automation platform.",
-    description:
-      "Nimbus codifies infrastructure provisioning, CI/CD, and observability into a single reviewable configuration, so environments stay reproducible instead of drifting apart over time.",
+    slug: "thebetterpass",
+    name: "The Better Pass",
+    tagline: "Travelling portal",
+    description: "The Better Pass is a travel portal built to make planning and booking trips simpler for everyday travellers.",
     category: "cloud-solutions",
-    techStack: ["AWS", "Terraform", "Kubernetes", "Go"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889102/tbp_rwq2ud.jpg",
+    liveDemoUrl: "https://thebetterpass.com/",
     featured: false,
     order: 6,
   },
   {
-    slug: "pulse-app",
-    name: "Pulse",
-    tagline: "Cross-platform web and mobile app framework.",
-    description:
-      "Pulse is our shared foundation for client-facing web and mobile apps — one codebase, consistent design system, and native performance on iOS, Android, and the web.",
+    slug: "edifyeight",
+    name: "Edifyeight",
+    tagline: "Learning platform",
+    description: "Edifyeight is a learning platform designed to make structured education and training accessible online.",
     category: "web-mobile",
-    techStack: ["React Native", "Next.js", "GraphQL", "Expo"],
+    techStack: [],
+    coverImage: "https://res.cloudinary.com/dc3qprub3/image/upload/v1796889100/edify8_phkxia.png",
+    liveDemoUrl: "https://edifyeight.com/",
     featured: false,
     order: 7,
   },

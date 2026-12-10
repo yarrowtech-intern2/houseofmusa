@@ -38,12 +38,19 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     }
     pendingHrefRef.current = null;
     const layers = curtainRef.current.filter((el): el is HTMLDivElement => el !== null);
+    // Top pinned at 0%, bottom-inset grows 0% -> 100%: the visible boundary
+    // sweeps upward and off the top edge, uncovering the new page.
     gsap.to(layers, {
       clipPath: "inset(0% 0% 100% 0%)",
       duration: REVEAL_DURATION,
       stagger: REVEAL_STAGGER,
       ease: "power3.inOut",
-      onComplete: () => setActive(false),
+      onComplete: () => {
+        setActive(false);
+        // Snap back to the bottom-anchored resting clip (still zero height,
+        // so this is invisible) so the next cover rises from the bottom again.
+        gsap.set(layers, { clipPath: "inset(100% 0% 0% 0%)" });
+      },
     });
   };
 
@@ -57,6 +64,8 @@ export function RouteTransitionProvider({ children }: { children: ReactNode }) {
     pendingHrefRef.current = href;
     setActive(true);
 
+    // Bottom pinned at 0%, top-inset shrinks 100% -> 0%: each layer grows
+    // upward from the bottom edge until it fully covers the screen.
     gsap.to(layers, {
       clipPath: "inset(0% 0% 0% 0%)",
       duration: COVER_DURATION,

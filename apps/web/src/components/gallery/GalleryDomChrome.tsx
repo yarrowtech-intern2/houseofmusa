@@ -25,6 +25,12 @@ const oswald = Oswald({ subsets: ["latin"], weight: ["600"], variable: "--font-g
 const INK = "#3A3550";
 const INK_60 = "rgba(58,53,80,.6)";
 const INK_35 = "rgba(58,53,80,.35)";
+// Reserved for the bottom-of-screen UI cluster (hint text, view toggle,
+// "Roam the.../Start exploring"), which always sits over the wood floor,
+// not the cream wall -- INK reads as near-black there.
+const PAPER_85 = "rgba(255,255,255,.85)";
+const PAPER_55 = "rgba(255,255,255,.55)";
+const PAPER_35 = "rgba(255,255,255,.35)";
 const PAGE = "#FFF9EF";
 
 function ThumbMedia({
@@ -189,6 +195,7 @@ export const GalleryDomChrome = forwardRef<
 
         <div
           className="absolute bottom-[28vh] right-6 text-right font-[family-name:var(--font-gallery-mono)] text-[11px] uppercase tracking-[0.12em] leading-relaxed sm:right-10"
+          style={{ color: PAPER_85 }}
         >
           {hintFocused ? (
             <>
@@ -205,7 +212,7 @@ export const GalleryDomChrome = forwardRef<
 
         <div
           className="pointer-events-auto absolute bottom-[22vh] right-6 flex gap-0.5 rounded-full border p-0.5 font-[family-name:var(--font-gallery-mono)] text-[11px] uppercase tracking-[0.12em] sm:right-10"
-          style={{ borderColor: INK_35 }}
+          style={{ borderColor: PAPER_35, color: PAPER_85 }}
         >
           <button
             type="button"
@@ -225,11 +232,11 @@ export const GalleryDomChrome = forwardRef<
           </button>
         </div>
 
-        <div className="absolute bottom-8 left-6 sm:left-10">
+        <div className="absolute bottom-8 left-6 sm:left-10" style={{ color: PAPER_85 }}>
           <p className="mb-2.5 ml-0.5 font-[family-name:var(--font-gallery-mono)] text-[11px] tracking-[0.14em]">ROAM THE</p>
           <h1
-            className="font-[family-name:var(--font-gallery-condensed)] font-semibold leading-[0.82] tracking-[0.005em]"
-            style={{ fontSize: "clamp(2.5rem, 9vw, 7.5rem)" }}
+            className="font-[family-name:var(--font-onest)] font-semibold leading-[0.82]"
+            style={{ fontSize: "clamp(2.25rem, 8vw, 6.75rem)", color: "rgba(255,255,255,.5)", letterSpacing: "-1px" }}
           >
             PROJECT GALLERY
           </h1>
@@ -237,7 +244,7 @@ export const GalleryDomChrome = forwardRef<
             type="button"
             onClick={handleOpenList}
             className="pointer-events-auto mt-3 inline-block border-b font-[family-name:var(--font-gallery-mono)] text-[11px] tracking-[0.12em]"
-            style={{ borderColor: INK }}
+            style={{ borderColor: PAPER_55 }}
           >
             START EXPLORING →
           </button>

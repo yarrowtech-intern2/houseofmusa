@@ -58,7 +58,10 @@ export function HorizontalShowcase({ children, className }: { children: ReactNod
         "relative overflow-x-auto overflow-y-hidden lg:flex lg:h-screen lg:items-center lg:overflow-hidden lg:pb-[12vh]"
       }
     >
-      <div ref={trackRef} className="flex w-max items-start gap-6 px-6 sm:px-12 lg:gap-8 lg:px-24">
+      <div
+        ref={trackRef}
+        className="grid w-max grid-flow-col grid-rows-2 items-start gap-6 px-6 sm:px-12 lg:flex lg:gap-8 lg:px-24"
+      >
         {children}
       </div>
     </div>

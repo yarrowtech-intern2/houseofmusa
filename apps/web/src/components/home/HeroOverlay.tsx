@@ -40,10 +40,10 @@ export function HeroOverlay({
           // white, with mix-blend-difference so it self-inverts against
           // whatever's directly behind it - dark patches of the scene read
           // light text, light patches (the bright sky) read dark text,
-          // automatically, without tracking the scene's actual colors. pt-20
+          // automatically, without tracking the scene's actual colors. pt-16
           // clears the fixed header. sm: reverts all of this to the original
           // solid, crisp, centered, clamp-sized title untouched.
-          className="font-sans pt-20 text-[clamp(3rem,16vw,4.5rem)] font-semibold leading-[0.88] tracking-tight text-white/30 mix-blend-difference sm:pt-0 sm:text-[clamp(3.5rem,8vw,9rem)] sm:leading-[0.95] sm:text-white sm:mix-blend-normal"
+          className="font-sans pt-16 text-[clamp(3rem,16vw,4.5rem)] font-semibold leading-[0.88] tracking-tight text-white/30 mix-blend-difference sm:pt-0 sm:text-[clamp(3.5rem,8vw,9rem)] sm:leading-[0.95] sm:text-white sm:mix-blend-normal"
         />
       </div>
       <div className="flex flex-col items-center gap-8">
