@@ -4,6 +4,10 @@
   "private": true,
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "seed:admin": "tsx --env-file=../../supabase/.env scripts/seedAdmin.ts",
@@ -13,6 +17,7 @@
   "dependencies": {
     "@hausofmusa/schemas": "workspace:*",
     "@hausofmusa/types": "workspace:*",
+    "cloudinary": "^2.11.0",
     "zod": "^3.25.76"
   },
   "peerDependencies": {

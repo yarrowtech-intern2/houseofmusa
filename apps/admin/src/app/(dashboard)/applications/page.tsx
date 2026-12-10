@@ -1,11 +1,11 @@
 import { FileText, FileCheck } from "lucide-react";
-import { listApplications } from "@hausofmusa/data";
+import { listApplicationsWithSignedFiles } from "@hausofmusa/data/server";
 import { getServerDb } from "@/lib/supabase/server";
 import { ApplicationStatusSelect } from "@/components/applications/ApplicationStatusSelect";
 
-// resumeUrl / coverLetterUrl are short-lived signed links to the private "applications" storage bucket.
+// resumeUrl / coverLetterUrl are short-lived signed Cloudinary download links.
 export default async function ApplicationsAdminPage() {
-  const data = await listApplications(getServerDb(), { pageSize: 50 });
+  const data = await listApplicationsWithSignedFiles(getServerDb(), { pageSize: 50 });
 
   return (
     <div>

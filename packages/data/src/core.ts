@@ -55,4 +55,3 @@ export function safeFilename(name: string): string {
 }
 
 export const MEDIA_BUCKET = "media";
-export const APPLICATIONS_BUCKET = "applications";
