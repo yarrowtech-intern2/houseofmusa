@@ -16,9 +16,6 @@ const TOP_OFFSET = 96;
 // the last 12% - whatever those translate to in px on a given page length.
 const INTRO_END = 0.04;
 const OUTRO_START = 0.88;
-// Below this, the overlay doesn't just hide via CSS - it never creates the
-// ScrollTrigger at all, so narrow phones pay zero per-frame cost for it.
-const BREAKPOINT = "(min-width: 640px)";
 // How far sideways the cord arcs while passing directly over an obstacle,
 // and how far past the obstacle's own edges that arc starts ramping in/out.
 const MAX_BEND = 72;
@@ -121,10 +118,14 @@ function smoothPath(points: Point[]) {
 // Driven straight off `strength` (0 at the card's edges, 1 directly over its
 // center) rather than a scroll-triggered tween, since - unlike the footer,
 // which floods once - a card's pool has to bloom in and recede every single
-// time the cord passes under a different one.
-function setCardGlow(el: HTMLElement, strength: number, poolXPercent: number) {
+// time the cord passes under a different one. `lightweight` (touch devices)
+// skips the backgroundImage repaint - a radial-gradient fill over the whole
+// card is the priciest part of this per frame, so touch keeps just the
+// border/box-shadow glow.
+function setCardGlow(el: HTMLElement, strength: number, poolXPercent: number, lightweight: boolean) {
   el.style.boxShadow = `0 0 ${40 + strength * 50}px ${6 + strength * 12}px rgba(255,111,0,${(0.1 + strength * 0.32).toFixed(3)})`;
   el.style.borderColor = `rgba(255,111,0,${(0.15 + strength * 0.55).toFixed(3)})`;
+  if (lightweight) return;
   const poolR = strength * 85;
   el.style.backgroundImage = `radial-gradient(circle at ${poolXPercent.toFixed(1)}% 0%, rgba(255,111,0,${(0.22 + strength * 0.45).toFixed(3)}) 0%, rgba(255,111,0,${(strength * 0.16).toFixed(3)}) ${poolR.toFixed(1)}%, transparent ${(poolR + 18).toFixed(1)}%)`;
 }
@@ -174,166 +175,208 @@ export function NeonScrollLight() {
   useLayoutEffect(() => {
     if (reducedMotion || !groupRef.current) return;
 
-    const mm = gsap.matchMedia();
+    const samples = isTouch ? 14 : 22;
+    const footerEl = document.querySelector("footer");
+    let smoothedSpeed = 0;
+    let activeCardEl: HTMLElement | null = null;
 
-    mm.add(BREAKPOINT, () => {
-      const samples = isTouch ? 14 : 22;
-      const footerEl = document.querySelector("footer");
-      let smoothedSpeed = 0;
-      let activeCardEl: HTMLElement | null = null;
+    const trigger = ScrollTrigger.create({
+      trigger: document.documentElement,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: isTouch ? true : 0.5,
+      // HorizontalShowcase's pinned section (refreshPriority 0, the
+      // default) inflates total page height with a pin-spacer that's
+      // measured during the same refresh pass this trigger's "bottom
+      // bottom" depends on. A lower priority forces this one to refresh
+      // after every pin on the page has already locked in its spacer size.
+      refreshPriority: -1,
+      onUpdate: (self) => {
+        const p = self.progress;
+        const travel = Math.max(window.innerHeight - TOP_OFFSET - 24, 0);
+        const bulbY = TOP_OFFSET + p * travel;
+        const anchorX = window.innerWidth / 2;
 
-      const trigger = ScrollTrigger.create({
-        trigger: document.documentElement,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: isTouch ? true : 0.5,
-        // HorizontalShowcase's pinned section (refreshPriority 0, the
-        // default) inflates total page height with a pin-spacer that's
-        // measured during the same refresh pass this trigger's "bottom
-        // bottom" depends on. A lower priority forces this one to refresh
-        // after every pin on the page has already locked in its spacer size.
-        refreshPriority: -1,
-        onUpdate: (self) => {
-          const p = self.progress;
-          const travel = Math.max(window.innerHeight - TOP_OFFSET - 24, 0);
-          const bulbY = TOP_OFFSET + p * travel;
-          const anchorX = window.innerWidth / 2;
+        const targetSpeed = clamp01(Math.abs(self.getVelocity()) / VELOCITY_REFERENCE);
+        smoothedSpeed += (targetSpeed - smoothedSpeed) * SPEED_SMOOTHING;
 
-          const targetSpeed = clamp01(Math.abs(self.getVelocity()) / VELOCITY_REFERENCE);
-          smoothedSpeed += (targetSpeed - smoothedSpeed) * SPEED_SMOOTHING;
+        // The hero title and every card in the row are what the cord
+        // reacts to. Reading rects fresh each frame (not cached) is what
+        // lets the bend track cards sliding horizontally during the
+        // pinned showcase - cheap since it's read-only, no interleaved
+        // writes to force a layout between reads. The headline is a
+        // single near-full-width box with no real gaps to weave through,
+        // so it gets a muted bend (an acknowledging lean, not a full
+        // arc) - cards get the full effect.
+        const obstacles: Obstacle[] = Array.from(document.querySelectorAll<HTMLElement>("main h1, main article")).map(
+          (el) => {
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bendScale: el.tagName === "H1" ? 0.35 : 1, el };
+          },
+        );
 
-          // The hero title and every card in the row are what the cord
-          // reacts to. Reading rects fresh each frame (not cached) is what
-          // lets the bend track cards sliding horizontally during the
-          // pinned showcase - cheap since it's read-only, no interleaved
-          // writes to force a layout between reads. The headline is a
-          // single near-full-width box with no real gaps to weave through,
-          // so it gets a muted bend (an acknowledging lean, not a full
-          // arc) - cards get the full effect.
-          const obstacles: Obstacle[] = Array.from(document.querySelectorAll<HTMLElement>("main h1, main article")).map(
-            (el) => {
-              const r = el.getBoundingClientRect();
-              return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, bendScale: el.tagName === "H1" ? 0.35 : 1, el };
-            },
-          );
+        const trailPx = travel * TRAIL_FRACTION * (1 + smoothedSpeed * 1.4);
+        const tailStartY = Math.max(TOP_OFFSET, bulbY - trailPx);
 
-          const trailPx = travel * TRAIL_FRACTION * (1 + smoothedSpeed * 1.4);
-          const tailStartY = Math.max(TOP_OFFSET, bulbY - trailPx);
+        const points: Point[] = [];
+        let tipBend: BendResult = { offset: 0, dominant: null, dominantStrength: 0 };
+        for (let i = 0; i <= samples; i++) {
+          const t = i / samples;
+          const y = tailStartY + t * (bulbY - tailStartY);
+          const bend = evaluateBend(y, anchorX, obstacles);
+          points.push({ x: anchorX + bend.offset, y });
+          if (i === samples) tipBend = bend;
+        }
 
-          const points: Point[] = [];
-          let tipBend: BendResult = { offset: 0, dominant: null, dominantStrength: 0 };
-          for (let i = 0; i <= samples; i++) {
-            const t = i / samples;
-            const y = tailStartY + t * (bulbY - tailStartY);
-            const bend = evaluateBend(y, anchorX, obstacles);
-            points.push({ x: anchorX + bend.offset, y });
-            if (i === samples) tipBend = bend;
-          }
+        const d = smoothPath(points);
+        const tip = points[points.length - 1] ?? { x: anchorX, y: bulbY };
+        const prev = points[points.length - 2] ?? tip;
 
-          const d = smoothPath(points);
-          const tip = points[points.length - 1] ?? { x: anchorX, y: bulbY };
-          const prev = points[points.length - 2] ?? tip;
+        const introVisibility = Math.min(p / INTRO_END, 1);
+        const outroVisibility = 1 - Math.min(Math.max((p - OUTRO_START) / (1 - OUTRO_START), 0), 1);
+        const visibility = introVisibility * outroVisibility;
 
-          const introVisibility = Math.min(p / INTRO_END, 1);
-          const outroVisibility = 1 - Math.min(Math.max((p - OUTRO_START) / (1 - OUTRO_START), 0), 1);
-          const visibility = introVisibility * outroVisibility;
+        haloOuterRef.current?.setAttribute("d", d);
+        haloInnerRef.current?.setAttribute("d", d);
+        coreRef.current?.setAttribute("d", d);
+        haloOuterRef.current?.setAttribute("stroke-width", String(14 + smoothedSpeed * 9));
+        haloOuterRef.current?.setAttribute("stroke-opacity", String(0.32 + smoothedSpeed * 0.3));
 
-          haloOuterRef.current?.setAttribute("d", d);
-          haloInnerRef.current?.setAttribute("d", d);
-          coreRef.current?.setAttribute("d", d);
-          haloOuterRef.current?.setAttribute("stroke-width", String(14 + smoothedSpeed * 9));
-          haloOuterRef.current?.setAttribute("stroke-opacity", String(0.32 + smoothedSpeed * 0.3));
-
+        // Touch doesn't render the trail-fade mask at all (see JSX below),
+        // so these writes would just be wasted work there.
+        if (!isTouch) {
           trailGradientRef.current?.setAttribute("x1", String(anchorX));
           trailGradientRef.current?.setAttribute("y1", String(tailStartY));
           trailGradientRef.current?.setAttribute("x2", String(anchorX));
           trailGradientRef.current?.setAttribute("y2", String(bulbY));
+        }
 
-          const travelAngle = Math.atan2(tip.y - prev.y, tip.x - prev.x) * (180 / Math.PI) - 90;
+        const travelAngle = Math.atan2(tip.y - prev.y, tip.x - prev.x) * (180 / Math.PI) - 90;
 
-          gsap.set(groupRef.current, { opacity: visibility });
-          gsap.set([bulbGlowRef.current, bulbCoreRef.current], {
-            x: tip.x,
-            y: tip.y,
-            rotation: travelAngle,
-            scaleX: 0.7 + visibility * 0.3,
-            scaleY: 0.7 + visibility * 0.3 + smoothedSpeed * 0.9,
-            transformOrigin: "50% 50%",
-          });
+        gsap.set(groupRef.current, { opacity: visibility });
+        gsap.set([bulbGlowRef.current, bulbCoreRef.current], {
+          x: tip.x,
+          y: tip.y,
+          rotation: travelAngle,
+          scaleX: 0.7 + visibility * 0.3,
+          scaleY: 0.7 + visibility * 0.3 + smoothedSpeed * 0.9,
+          transformOrigin: "50% 50%",
+        });
 
-          // Handed off before the fade-out starts, so the footer's pool
-          // lands wherever the cord last visibly was, not wherever its
-          // now-invisible tail happens to drift to afterward.
-          if (footerEl && p < OUTRO_START) {
-            footerEl.style.setProperty("--pool-x", `${(tip.x / window.innerWidth) * 100}%`);
-          }
+        // Handed off before the fade-out starts, so the footer's pool
+        // lands wherever the cord last visibly was, not wherever its
+        // now-invisible tail happens to drift to afterward.
+        if (footerEl && p < OUTRO_START) {
+          footerEl.style.setProperty("--pool-x", `${(tip.x / window.innerWidth) * 100}%`);
+        }
 
-          // Whichever card the head is currently arcing over gets a soft
-          // highlight, synced to how strongly it's dominating the bend and
-          // to the cord's own visibility (no glow while it's faded out).
-          const nextCard = visibility > 0.02 && tipBend.dominantStrength > 0.02 ? tipBend.dominant : null;
-          if (nextCard !== activeCardEl) {
-            if (activeCardEl) clearCardGlow(activeCardEl);
-            activeCardEl = nextCard;
-          }
-          if (activeCardEl) {
-            const activeRect = obstacles.find((o) => o.el === activeCardEl);
-            const poolXPercent = activeRect
-              ? clamp01((anchorX - activeRect.left) / (activeRect.right - activeRect.left)) * 100
-              : 50;
-            setCardGlow(activeCardEl, tipBend.dominantStrength * visibility, poolXPercent);
-          }
-        },
-      });
-
-      return () => {
-        trigger.kill();
-        if (activeCardEl) clearCardGlow(activeCardEl);
-      };
+        // Whichever card the head is currently arcing over gets a soft
+        // highlight, synced to how strongly it's dominating the bend and
+        // to the cord's own visibility (no glow while it's faded out).
+        const nextCard = visibility > 0.02 && tipBend.dominantStrength > 0.02 ? tipBend.dominant : null;
+        if (nextCard !== activeCardEl) {
+          if (activeCardEl) clearCardGlow(activeCardEl);
+          activeCardEl = nextCard;
+        }
+        if (activeCardEl) {
+          const activeRect = obstacles.find((o) => o.el === activeCardEl);
+          const poolXPercent = activeRect
+            ? clamp01((anchorX - activeRect.left) / (activeRect.right - activeRect.left)) * 100
+            : 50;
+          setCardGlow(activeCardEl, tipBend.dominantStrength * visibility, poolXPercent, isTouch);
+        }
+      },
     });
 
-    return () => mm.revert();
+    return () => {
+      trigger.kill();
+      if (activeCardEl) clearCardGlow(activeCardEl);
+    };
   }, [reducedMotion, isTouch]);
 
   if (reducedMotion) return null;
 
+  // Touch (phones, and touch tablets) skips every GPU-costly piece: the two
+  // feGaussianBlur filters (recomputed every scroll frame since the path's
+  // `d` changes constantly - the single most expensive part of this effect),
+  // and the trail-fade mask/gradient (a whole extra compositing pass). The
+  // halo still reads as a glow from its own stacked, semi-transparent
+  // strokes/gradients alone - just with a slightly crisper edge instead of a
+  // soft blur, and a hard-cut tail instead of a fading one.
   return (
     // z-0, not stacked above content: the cards (bumped to z-10 where they're
     // rendered) sit above this, so the cord visibly passes behind/under them
     // - fully hidden where a card's body covers it, bleeding softly through
     // where the card surface is translucent - rather than drawing on top.
-    <svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden h-screen w-screen sm:block">
+    <svg aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 h-screen w-screen">
       <defs>
-        <filter id="neon-blur-outer" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="9" />
-        </filter>
-        <filter id="neon-blur-inner" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
+        {!isTouch && (
+          <>
+            <filter id="neon-blur-outer" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+            <filter id="neon-blur-inner" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" />
+            </filter>
+          </>
+        )}
         <radialGradient id="neon-bulb-core" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFF7EE" />
           <stop offset="45%" stopColor="#FFB066" />
           <stop offset="100%" stopColor="#FF6F00" stopOpacity="0" />
         </radialGradient>
-        {/* Drives the comet fade: transparent at the tail end, opaque at the
-            head. Coordinates are rewritten every tick to track the current
-            tail/head positions, so the same two-stop gradient always maps
-            onto whatever stretch of path currently exists. */}
-        <linearGradient ref={trailGradientRef} id="neon-trail-fade" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="1" />
-        </linearGradient>
-        <mask id="neon-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-          <rect x="0" y="0" width="100%" height="100%" fill="url(#neon-trail-fade)" />
-        </mask>
+        {/* Cheap stand-in for the outer glow's blur filter on touch: a radial
+            gradient already fades to transparent on its own, no rasterize-
+            and-blur pass needed. */}
+        <radialGradient id="neon-bulb-halo-flat" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF6F00" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#FF6F00" stopOpacity="0" />
+        </radialGradient>
+        {!isTouch && (
+          <>
+            {/* Drives the comet fade: transparent at the tail end, opaque at
+                the head. Coordinates are rewritten every tick to track the
+                current tail/head positions, so the same two-stop gradient
+                always maps onto whatever stretch of path currently exists. */}
+            <linearGradient ref={trailGradientRef} id="neon-trail-fade" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+              <stop offset="100%" stopColor="#fff" stopOpacity="1" />
+            </linearGradient>
+            <mask id="neon-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <rect x="0" y="0" width="100%" height="100%" fill="url(#neon-trail-fade)" />
+            </mask>
+          </>
+        )}
       </defs>
       <g ref={groupRef} style={{ opacity: 0 }}>
-        <g mask="url(#neon-trail-mask)">
-          <path ref={haloOuterRef} fill="none" stroke="#FF6F00" strokeWidth={14} strokeOpacity={0.32} strokeLinecap="round" filter="url(#neon-blur-outer)" />
-          <path ref={haloInnerRef} fill="none" stroke="#FF8A2B" strokeWidth={5} strokeOpacity={0.65} strokeLinecap="round" filter="url(#neon-blur-inner)" />
+        <g mask={isTouch ? undefined : "url(#neon-trail-mask)"}>
+          <path
+            ref={haloOuterRef}
+            fill="none"
+            stroke="#FF6F00"
+            strokeWidth={14}
+            strokeOpacity={0.32}
+            strokeLinecap="round"
+            filter={isTouch ? undefined : "url(#neon-blur-outer)"}
+          />
+          <path
+            ref={haloInnerRef}
+            fill="none"
+            stroke="#FF8A2B"
+            strokeWidth={5}
+            strokeOpacity={0.65}
+            strokeLinecap="round"
+            filter={isTouch ? undefined : "url(#neon-blur-inner)"}
+          />
           <path ref={coreRef} fill="none" stroke="#FFF4E6" strokeWidth={1.6} strokeOpacity={0.95} strokeLinecap="round" className="animate-neon-flicker" />
         </g>
-        <circle ref={bulbGlowRef} r={22} fill="#FF6F00" opacity={0.35} filter="url(#neon-blur-outer)" />
+        <circle
+          ref={bulbGlowRef}
+          r={22}
+          fill={isTouch ? "url(#neon-bulb-halo-flat)" : "#FF6F00"}
+          opacity={0.35}
+          filter={isTouch ? undefined : "url(#neon-blur-outer)"}
+        />
         <circle ref={bulbCoreRef} r={9} fill="url(#neon-bulb-core)" className="animate-neon-flicker" />
       </g>
     </svg>
