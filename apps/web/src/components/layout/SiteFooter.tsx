@@ -174,7 +174,6 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
               {email}
             </a>
             {liveContactDetails?.phone && <span>{liveContactDetails.phone}</span>}
-            {liveContactDetails?.location && <span>{liveContactDetails.location}</span>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-8 text-sm sm:flex sm:gap-12">

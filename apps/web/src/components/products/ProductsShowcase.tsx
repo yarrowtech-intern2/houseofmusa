@@ -9,6 +9,7 @@ import { EditorialHero } from "@/components/editorial/EditorialHero";
 import { HorizontalShowcase } from "@/components/editorial/HorizontalShowcase";
 import { ExpandableEntry } from "@/components/editorial/ExpandableEntry";
 import { CtaSection } from "@/components/editorial/CtaSection";
+import { LiquidCtaLinkExternal } from "@/components/editorial/LiquidCtaButton";
 import { NeonScrollLight } from "@/components/motion/NeonScrollLight";
 
 export function ProductsShowcase({ products }: { products: Product[] }) {
@@ -39,7 +40,7 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
       <EditorialHero
         eyebrow="Products"
         ghostWord="Products"
-        title="Eight products, one engineering standard."
+        title="Multiple products, one engineering standard."
         description="ERP systems, SaaS platforms, AI infrastructure, and everything between - each built and maintained by the same team."
       />
 
@@ -57,11 +58,11 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
               title={product.name}
               summary={product.tagline}
               revealDelay={Math.min(index * 0.06, 0.4)}
-              className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              className="relative z-10 w-[78vw] sm:w-[48vw] lg:w-[23rem]"
               titleClassName="font-sans font-bold tracking-[-1px]"
               media={
                 product.coverImage ? (
-                  <div className="mb-6 flex h-28 items-center justify-center rounded-xl bg-black/[0.03] p-5 sm:h-32">
+                  <div className="mb-6 flex h-20 items-center justify-start sm:h-24">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={product.coverImage}
@@ -93,13 +94,10 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
                     </div>
                   ) : null}
 
-                  {(product.liveDemoUrl || product.caseStudyUrl || product.githubUrl) && (
+                  {product.liveDemoUrl ? <LiquidCtaLinkExternal href={product.liveDemoUrl} label="Website" /> : null}
+
+                  {(product.caseStudyUrl || product.githubUrl) && (
                     <div className="flex flex-wrap gap-5 text-xs font-medium uppercase tracking-[0.2em]">
-                      {product.liveDemoUrl ? (
-                        <a href={product.liveDemoUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                          Live demo ↗
-                        </a>
-                      ) : null}
                       {product.caseStudyUrl ? (
                         <a href={product.caseStudyUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
                           Case study ↗

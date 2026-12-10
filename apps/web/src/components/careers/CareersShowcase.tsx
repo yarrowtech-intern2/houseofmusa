@@ -59,7 +59,7 @@ export function CareersShowcase({ roles }: { roles: CareerRole[] }) {
               title={role.title}
               summary={role.description}
               revealDelay={Math.min(index * 0.06, 0.4)}
-              className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              className="relative z-10 w-[78vw] sm:w-[48vw] lg:w-[23rem]"
               titleClassName="font-sans font-bold tracking-[-1px]"
               expanded={
                 <div className="flex flex-col gap-6">
