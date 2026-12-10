@@ -50,7 +50,7 @@ export function EditorialHero({
         <p className="text-xs uppercase tracking-[0.3em] text-black/50">{eyebrow}</p>
         <h1
           ref={titleRef}
-          className="mt-6 break-words font-display text-display-2xl font-semibold leading-[0.95] tracking-tight text-primary"
+          className="mt-6 break-words font-hero-azonix text-display-2xl font-semibold leading-[0.95] tracking-tight text-primary"
         >
           {title}
         </h1>

@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@hausofmusa/ui";
-import Link from "@/components/transitions/TransitionLink";
 import { CircuitLineArt } from "@/components/editorial/CircuitLineArt";
+import { LiquidCtaButton } from "@/components/editorial/LiquidCtaButton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 /**
@@ -55,9 +55,7 @@ export function CtaSection({ prompt, linkHref, linkLabel }: { prompt: ReactNode;
       <p className="relative max-w-2xl break-words text-display-xl font-semibold leading-[0.95] tracking-tight text-black/60 sm:max-w-3xl lg:max-w-4xl">
         {prompt}
       </p>
-      <Link href={linkHref} className="relative text-sm font-medium uppercase tracking-[0.2em] text-black underline underline-offset-4">
-        {linkLabel}
-      </Link>
+      <LiquidCtaButton href={linkHref} label={linkLabel} />
     </section>
   );
 }
