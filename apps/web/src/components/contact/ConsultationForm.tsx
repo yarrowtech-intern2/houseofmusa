@@ -17,7 +17,7 @@ const selectClassName =
   "flex h-auto w-full rounded-none border-0 border-b border-black/30 bg-white px-0 py-2 text-sm text-black focus-visible:outline-none focus-visible:border-black";
 
 export function ConsultationForm({
-  contactDetails = { email: "hello@hausofmusa.com" },
+  contactDetails = { email: "official@houseofmusa.co.in" },
   onClose,
 }: {
   contactDetails?: ContactDetails;

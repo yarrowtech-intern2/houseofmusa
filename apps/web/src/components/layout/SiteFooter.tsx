@@ -26,7 +26,7 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
   const footerRef = useRef<HTMLElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  const email = liveContactDetails?.email ?? "hello@hausofmusa.com";
+  const email = liveContactDetails?.email ?? "official@houseofmusa.co.in";
 
   useEffect(() => {
     if (!CAN_USE_API) return;

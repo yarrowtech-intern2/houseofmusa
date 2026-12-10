@@ -45,7 +45,7 @@ export function floorTexture(): THREE.CanvasTexture {
   const plankHeight = 28;
 
   for (let y = 0; y < 1024; y += plankHeight) {
-    ctx.fillStyle = plankTones[Math.floor(Math.random() * plankTones.length)];
+    ctx.fillStyle = plankTones[Math.floor(Math.random() * plankTones.length)]!;
     ctx.fillRect(0, y, 1024, plankHeight);
 
     ctx.strokeStyle = "rgba(40, 22, 10, 0.18)";
