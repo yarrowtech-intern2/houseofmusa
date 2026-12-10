@@ -1,23 +1,12 @@
 import type { CareerRole, PaginatedResult, Product, SiteSettings } from "@hausofmusa/types";
 import {
   analyticsEventSchema,
-  applicationSchema,
   contactSchema,
   type AnalyticsEventInput,
-  type ApplicationInput,
   type ContactInput,
   type ProductQuery,
 } from "@hausofmusa/schemas";
-import {
-  APPLICATIONS_BUCKET,
-  DataError,
-  cleanSearch,
-  pageRange,
-  paginate,
-  raise,
-  safeFilename,
-  type Db,
-} from "./core";
+import { cleanSearch, pageRange, paginate, raise, type Db } from "./core";
 import { fromContactInput, toCareerRole, toProduct } from "./mappers";
 
 /* ---------------------------------------------------------------------------------------------
@@ -112,61 +101,8 @@ export async function trackEvent(db: Db, input: AnalyticsEventInput): Promise<vo
   raise(error);
 }
 
-export const APPLICATION_FILE_TYPES = [
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
-export const APPLICATION_FILE_MAX_BYTES = 5 * 1024 * 1024;
-
-function assertApplicationFile(file: File, label: string) {
-  if (!APPLICATION_FILE_TYPES.includes(file.type)) {
-    throw new DataError(400, `${label}: only PDF or Word documents are accepted`);
-  }
-  if (file.size > APPLICATION_FILE_MAX_BYTES) {
-    throw new DataError(400, `${label}: file must be 5MB or smaller`);
-  }
-}
-
-async function uploadApplicationFile(db: Db, folder: string, kind: string, file: File): Promise<string> {
-  assertApplicationFile(file, kind === "resume" ? "Resume" : "Cover letter");
-  const path = `${folder}/${kind}-${safeFilename(file.name)}`;
-  const { error } = await db.storage.from(APPLICATIONS_BUCKET).upload(path, file, {
-    contentType: file.type,
-    upsert: false,
-  });
-  if (error) throw new DataError(500, `Could not upload ${kind}: ${error.message}`);
-  return path;
-}
-
-export async function submitApplication(
-  db: Db,
-  input: Omit<ApplicationInput, "skills"> & { skills: string[] },
-  files: { resume: File; coverLetter?: File | null },
-): Promise<void> {
-  const parsed = applicationSchema.parse(input);
-  const folder = crypto.randomUUID();
-
-  const resumePath = await uploadApplicationFile(db, folder, "resume", files.resume);
-  const coverLetterPath = files.coverLetter
-    ? await uploadApplicationFile(db, folder, "cover-letter", files.coverLetter)
-    : null;
-
-  const { error } = await db.from("applications").insert({
-    role_id: parsed.roleId,
-    full_name: parsed.fullName,
-    email: parsed.email,
-    phone: parsed.phone,
-    resume_url: resumePath,
-    cover_letter_url: coverLetterPath,
-    linkedin_url: parsed.linkedinUrl || null,
-    github_url: parsed.githubUrl || null,
-    portfolio_url: parsed.portfolioUrl || null,
-    expected_salary: parsed.expectedSalary || null,
-    experience_years: parsed.experienceYears,
-    skills: parsed.skills,
-    availability: parsed.availability,
-  });
-  if (error?.code === "23503") throw new DataError(404, "Selected role no longer exists");
-  raise(error);
-}
+// submitApplication (resume/cover-letter upload + application insert) lives
+// in src/server.ts, not here — it needs the Node-only Cloudinary SDK, and
+// this file is bundled into "use client" components (listProducts etc. are
+// called directly from the browser), so it must stay free of server-only,
+// secret-holding imports.

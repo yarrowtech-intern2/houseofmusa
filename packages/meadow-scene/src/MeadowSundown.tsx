@@ -3068,6 +3068,20 @@ function runMeadow(host: HTMLDivElement, vn: HTMLCanvasElement, propsRef: { curr
 	const quality = (now: number, every: number) => {
 		const span = lastDrawn < 0 ? 16.7 : now - lastDrawn; lastDrawn = now; spans.push(span)
 		if (spans.length > 40) spans.shift()
+		// Emergency fast path: the ladder below only reacts once it has 40
+		// samples of real history, which at a normal frame rate is well
+		// under a second - but on a severely GPU-starved device (or a
+		// frame that stalls for hundreds of ms+), waiting for 40 such slow
+		// frames could itself take a very long time, leaving the visitor
+		// stuck at full quality for however long that warm-up takes. A
+		// single catastrophically slow frame drops straight to the floor
+		// instead of waiting on history to accumulate; the normal probe
+		// logic below still handles recovering quality once frames are
+		// genuinely fast again.
+		if (span > 500 && level < 4) {
+			level = 4; lockDown = true; lockUp = false; applyLevel(); spans.length = 0; goodSince = 0; probe = null
+			return
+		}
 		if (spans.length < 40 || k.time < 3) return
 		const med = spans.slice().sort((a, b) => a - b)[20]; const target = Math.max(16.7, period * every)
 		const late = med > Math.max(22, target * 1.4)

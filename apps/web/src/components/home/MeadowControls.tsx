@@ -3,84 +3,10 @@
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@hausofmusa/ui";
-import {
-  DEFAULT_ADVANCED,
-  DEFAULT_BACKGROUND,
-  DEFAULT_DAY,
-  DEFAULT_GRASS,
-  DEFAULT_INTERACTION,
-  DEFAULT_INTRO,
-  DEFAULT_MEADOW,
-  DEFAULT_PLACEMENT,
-  DEFAULT_SEASON,
-  DEFAULT_SEASON_COLORS,
-  DEFAULT_SKY,
-  DEFAULT_TREE,
-  DEFAULT_VEHICLE,
-  DEFAULT_WEATHER,
-  DEFAULT_WIND,
-} from "@hausofmusa/meadow-scene";
+import { DEFAULT_MEADOW_SCENE_CONFIG, type MeadowSceneConfig } from "@/lib/meadowSceneDefaults";
 
-export interface MeadowSceneConfig {
-  background: string;
-  season: typeof DEFAULT_SEASON;
-  weather: typeof DEFAULT_WEATHER;
-  grass: typeof DEFAULT_GRASS;
-  seasonColors: typeof DEFAULT_SEASON_COLORS;
-  tree: typeof DEFAULT_TREE;
-  vehicle: typeof DEFAULT_VEHICLE;
-  meadow: typeof DEFAULT_MEADOW;
-  sky: typeof DEFAULT_SKY;
-  placement: typeof DEFAULT_PLACEMENT;
-  intro: boolean;
-  interaction: typeof DEFAULT_INTERACTION;
-  day: typeof DEFAULT_DAY;
-  wind: typeof DEFAULT_WIND;
-  advanced: typeof DEFAULT_ADVANCED;
-}
-
-// Tuned from a hand-picked panel session rather than the component's own
-// neutral defaults above - best-effort read off slider positions in
-// screenshots (no numeric readout exists on the sliders themselves). A
-// first pass read several sliders (grass height, FOV, camera height) as more
-// extreme than intended and produced a broken close-up-in-the-blades view,
-// so the camera-framing-sensitive fields (vehicle/house position+size, FOV,
-// camera height, grass height) are kept close to the engine's own neutral
-// defaults here; only the clearly-unambiguous picks (toggles, dropdowns, and
-// sliders visibly pinned near an end of their track) are carried over.
-// `weather.kind` and `day.scroll` are forced to "auto" regardless of what
-// was shown (the screenshots had them on "Clear" / "Page scroll") since the
-// explicit ask was for day and weather to keep drifting on their own every
-// ~30 minutes.
-export const DEFAULT_MEADOW_SCENE_CONFIG: MeadowSceneConfig = {
-  background: DEFAULT_BACKGROUND,
-  season: "spring",
-  weather: { kind: "auto", rain: 15, snow: 80, leafFall: 110 },
-  grass: { ...DEFAULT_GRASS, height: 130, density: 150, dry: 30 },
-  seasonColors: DEFAULT_SEASON_COLORS,
-  tree: { ...DEFAULT_TREE, sway: 10 },
-  vehicle: DEFAULT_VEHICLE,
-  meadow: { ...DEFAULT_MEADOW, birds: 12, dandelions: 180, wildflowers: 180 },
-  sky: {
-    ...DEFAULT_SKY,
-    warmth: -10,
-    sunGlow: 140,
-    rays: 140,
-    stars: 110,
-    moonSize: 110,
-    meteors: 110,
-    nightSky: 110,
-  },
-  // Left at the engine's own neutral framing - `angle` is a camera roll
-  // (degrees), and even a modest value here reads as a visibly tilted
-  // horizon once the camera settles into its resting pose.
-  placement: DEFAULT_PLACEMENT,
-  intro: DEFAULT_INTRO,
-  interaction: { brush: 9.5, spring: 4.5, gusts: true, zoom: false },
-  day: { start: 1.3, scroll: "auto", sensitivity: 9 },
-  wind: { strength: 9.5, direction: 345 },
-  advanced: DEFAULT_ADVANCED,
-};
+export type { MeadowSceneConfig };
+export { DEFAULT_MEADOW_SCENE_CONFIG };
 
 type ScalarKey = "background" | "season" | "intro";
 type GroupKey = Exclude<keyof MeadowSceneConfig, ScalarKey>;

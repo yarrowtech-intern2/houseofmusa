@@ -109,13 +109,27 @@ export function ExperienceProvider({
         clearCommit();
       }
     };
+    // Coalesced to one check per animation frame rather than reacting to
+    // every native scroll tick directly - this runs continuously for the
+    // whole bottom stretch of the home page, stacking with the 3D scene's
+    // own per-frame work, so an uncoalesced listener here is extra
+    // unnecessary pressure on the same main thread every scroll tick.
+    let rafId = 0;
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateProgress();
+      });
+    };
     updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       clearCommit();
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [homeActive, reducedMotion, router]);
 

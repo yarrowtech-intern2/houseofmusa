@@ -6,8 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { CheckCircle2 } from "lucide-react";
 import { Button, Input, Label, Textarea } from "@hausofmusa/ui";
-import { DataError, submitApplication } from "@hausofmusa/data";
-import { CAN_USE_API, getDb } from "@/lib/api";
+import { DataError } from "@hausofmusa/data";
 
 const applicationFormSchema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(120),
@@ -39,10 +38,6 @@ export function ApplicationForm({ roleId, roleTitle }: { roleId: string; roleTit
 
   const onSubmit = async (values: ApplicationFormValues) => {
     setServerError(null);
-    if (!CAN_USE_API) {
-      setServerError("Application submissions are unavailable until the API is connected.");
-      return;
-    }
 
     const resumeFile = values.resume[0];
     if (!resumeFile) {
@@ -50,27 +45,27 @@ export function ApplicationForm({ roleId, roleTitle }: { roleId: string; roleTit
       return;
     }
 
+    const formData = new FormData();
+    formData.append("roleId", roleId);
+    formData.append("fullName", values.fullName);
+    formData.append("email", values.email);
+    formData.append("phone", values.phone);
+    formData.append("linkedinUrl", values.linkedinUrl ?? "");
+    formData.append("githubUrl", values.githubUrl ?? "");
+    formData.append("portfolioUrl", values.portfolioUrl ?? "");
+    formData.append("expectedSalary", values.expectedSalary ?? "");
+    formData.append("experienceYears", String(values.experienceYears));
+    formData.append("skills", values.skills);
+    formData.append("availability", values.availability);
+    formData.append("resume", resumeFile);
+    if (values.coverLetter?.[0]) formData.append("coverLetter", values.coverLetter[0]);
+
     try {
-      await submitApplication(
-        getDb(),
-        {
-          roleId,
-          fullName: values.fullName,
-          email: values.email,
-          phone: values.phone,
-          linkedinUrl: values.linkedinUrl ?? "",
-          githubUrl: values.githubUrl ?? "",
-          portfolioUrl: values.portfolioUrl ?? "",
-          expectedSalary: values.expectedSalary ?? "",
-          experienceYears: values.experienceYears,
-          skills: values.skills
-            .split(",")
-            .map((skill) => skill.trim())
-            .filter(Boolean),
-          availability: values.availability,
-        },
-        { resume: resumeFile, coverLetter: values.coverLetter?.[0] ?? null },
-      );
+      const res = await fetch("/api/applications", { method: "POST", body: formData });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ message: undefined }));
+        throw new DataError(res.status, body.message ?? "Something went wrong — please try again.");
+      }
       setSubmitted(true);
     } catch (err) {
       setServerError(
@@ -181,14 +176,9 @@ export function ApplicationForm({ roleId, roleTitle }: { roleId: string; roleTit
         </div>
       </div>
 
-      {!CAN_USE_API && (
-        <p className="mt-5 text-sm text-foreground/50">
-          Application submissions are unavailable until the API is connected.
-        </p>
-      )}
       {serverError && <p className="mt-5 text-sm text-red-500">{serverError}</p>}
 
-      <Button type="submit" size="lg" className="mt-8 w-full sm:w-auto" disabled={isSubmitting || !CAN_USE_API}>
+      <Button type="submit" size="lg" className="mt-8 w-full sm:w-auto" disabled={isSubmitting}>
         {isSubmitting ? "Submitting…" : "Submit Application"}
       </Button>
     </form>

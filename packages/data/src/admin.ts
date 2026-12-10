@@ -21,17 +21,7 @@ import {
   settingsUpdateSchema,
   type ProductQuery,
 } from "@hausofmusa/schemas";
-import {
-  APPLICATIONS_BUCKET,
-  DataError,
-  MEDIA_BUCKET,
-  cleanSearch,
-  pageRange,
-  paginate,
-  raise,
-  safeFilename,
-  type Db,
-} from "./core";
+import { DataError, MEDIA_BUCKET, cleanSearch, pageRange, paginate, raise, safeFilename, type Db } from "./core";
 import {
   fromCareerRoleInput,
   fromContactInput,
@@ -199,7 +189,6 @@ export async function updateContact(
 /* ------------------------------------------------ applications */
 
 const APPLICATION_SELECT = "*, role:career_roles(id, title, department)";
-const FILE_URL_TTL_SECONDS = 60 * 60;
 
 type RoleJoin = { id: string; title: string; department: string } | null;
 
@@ -212,22 +201,12 @@ function toApplicationWithRole(row: Record<string, unknown>): ApplicationWithRol
   };
 }
 
-/** Replaces storage paths on each application with short-lived signed download URLs. */
-async function signApplicationFiles(db: Db, items: ApplicationWithRole[]): Promise<ApplicationWithRole[]> {
-  const paths = items.flatMap((item) => [item.resumeUrl, item.coverLetterUrl].filter((p): p is string => Boolean(p)));
-  if (paths.length === 0) return items;
-
-  const { data, error } = await db.storage.from(APPLICATIONS_BUCKET).createSignedUrls(paths, FILE_URL_TTL_SECONDS);
-  raise(error);
-  const signed = new Map((data ?? []).map((entry) => [entry.path, entry.signedUrl]));
-
-  return items.map((item) => ({
-    ...item,
-    resumeUrl: signed.get(item.resumeUrl) ?? "",
-    coverLetterUrl: item.coverLetterUrl ? (signed.get(item.coverLetterUrl) ?? undefined) : undefined,
-  }));
-}
-
+// resumeUrl/coverLetterUrl come back as raw Cloudinary public_ids here, not
+// downloadable links — this file is bundled into client code too (see
+// updateApplicationStatus below), so it must stay free of the Node-only
+// Cloudinary SDK. Turning a public_id into a short-lived signed download URL
+// happens in the server-only wrapper, listApplicationsWithSignedFiles
+// (src/server.ts), which only ever runs from a Server Component or route handler.
 export async function listApplications(
   db: Db,
   query: { page?: number; pageSize?: number } = {},
@@ -242,7 +221,7 @@ export async function listApplications(
     .range(from, to);
   raise(error);
 
-  const items = await signApplicationFiles(db, (data ?? []).map(toApplicationWithRole));
+  const items = (data ?? []).map(toApplicationWithRole);
   return paginate(items, count ?? 0, page);
 }
 
