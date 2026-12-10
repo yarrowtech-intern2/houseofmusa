@@ -61,13 +61,17 @@ export function ExperienceProvider({
   // "auto" modes); this just lets a visitor override that drift live.
   const [meadowConfig, setMeadowConfig] = useState<MeadowSceneConfig>(meadowScene);
 
-  // Scroll-to-gallery handoff: no footer on home anymore, so reaching the
-  // bottom of the story content (where it used to sit) eases the camera in
-  // on the house instead, then hands off to /gallery once that settles.
-  // Tracks live scroll position rather than a one-shot "hit bottom" flag so
-  // scrolling back up before the ease finishes reverses it cleanly (see the
-  // matching zoomToHouse watcher in MeadowSundown's frame loop).
-  const [zoomToHouse, setZoomToHouse] = useState(false);
+  // Scroll-to-gallery handoff: no footer on home anymore, so the last
+  // stretch of scroll (see RAMP_MIN_PX below) scrubs the camera in on the
+  // house directly off scroll position - zoom tracks every pixel of
+  // scroll, visible the whole way rather than racing a dwell timer against
+  // an independent physics ease, so there's no dead pause before it starts
+  // and no "stuck, then cut" gap once it's done. Holding at the very
+  // bottom for COMMIT_HOLD_MS is what actually commits to navigating, so a
+  // fast scroll-fling that merely taps the bottom and bounces back doesn't
+  // fire it; scrolling back up any time before that eases the camera back
+  // out, same as scrolling less far in the first place would.
+  const [houseZoomProgress, setHouseZoomProgress] = useState(0);
   const hasHandedOffRef = useRef(false);
   const reducedMotion = useReducedMotion();
 
@@ -77,45 +81,43 @@ export function ExperienceProvider({
     // just never engages for them, rather than forcing it or skipping
     // straight to navigation.
     if (!homeActive || reducedMotion) return;
-    // A momentum overscroll that taps the bottom and bounces back (or a
-    // quick scroll-to-correct) shouldn't start the zoom at all - only
-    // committing to it once the visitor has genuinely held at the bottom
-    // for a beat keeps "scroll back up cancels it" meaningful in practice,
-    // on top of the ease itself (in MeadowSundown) still being reversible
-    // for as long as it's running.
-    let holdTimer: number | null = null;
-    const clearHold = () => {
-      if (holdTimer !== null) {
-        window.clearTimeout(holdTimer);
-        holdTimer = null;
+    const RAMP_MIN_PX = 300;
+    const COMMIT_HOLD_MS = 450;
+    let commitTimer: number | null = null;
+    const clearCommit = () => {
+      if (commitTimer !== null) {
+        window.clearTimeout(commitTimer);
+        commitTimer = null;
       }
     };
-    const checkBottom = () => {
+    const updateProgress = () => {
       if (hasHandedOffRef.current) return;
       const doc = document.documentElement;
-      const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 2;
-      if (atBottom) {
-        if (holdTimer === null) holdTimer = window.setTimeout(() => setZoomToHouse(true), 350);
+      const rampPx = Math.max(RAMP_MIN_PX, window.innerHeight * 0.5);
+      const distanceFromBottom = doc.scrollHeight - (window.scrollY + window.innerHeight);
+      const progress = Math.min(1, Math.max(0, 1 - distanceFromBottom / rampPx));
+      setHouseZoomProgress(progress);
+      if (progress >= 1) {
+        if (commitTimer === null) {
+          commitTimer = window.setTimeout(() => {
+            if (hasHandedOffRef.current) return;
+            hasHandedOffRef.current = true;
+            router.push("/gallery");
+          }, COMMIT_HOLD_MS);
+        }
       } else {
-        clearHold();
-        setZoomToHouse(false);
+        clearCommit();
       }
     };
-    checkBottom();
-    window.addEventListener("scroll", checkBottom, { passive: true });
-    window.addEventListener("resize", checkBottom);
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
     return () => {
-      clearHold();
-      window.removeEventListener("scroll", checkBottom);
-      window.removeEventListener("resize", checkBottom);
+      clearCommit();
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
     };
-  }, [homeActive, reducedMotion]);
-
-  const handleZoomSettled = useCallback(() => {
-    if (hasHandedOffRef.current) return;
-    hasHandedOffRef.current = true;
-    router.push("/gallery");
-  }, [router]);
+  }, [homeActive, reducedMotion, router]);
 
   const galleryPoseApiRef = useRef<GalleryPoseApi | null>(null);
   const galleryInputActiveRef = useRef(true);
@@ -180,8 +182,7 @@ export function ExperienceProvider({
             day={meadowConfig.day}
             wind={meadowConfig.wind}
             advanced={meadowConfig.advanced}
-            zoomToHouse={zoomToHouse}
-            onZoomSettled={handleZoomSettled}
+            houseZoomProgress={houseZoomProgress}
           />
         </div>
       )}
@@ -215,7 +216,7 @@ export function ExperienceProvider({
           // (decorative outside of HeroOverlay's own CTA buttons, which
           // already opt in internally) stays pass-through. No footer here -
           // scrolling past the story content hands off to /gallery instead
-          // (see zoomToHouse/handleZoomSettled above).
+          // (see houseZoomProgress above).
           <main className="relative pointer-events-none">
             <ArrivalSequence sceneReady={sceneReady} onComplete={handleArrivalComplete} />
 
