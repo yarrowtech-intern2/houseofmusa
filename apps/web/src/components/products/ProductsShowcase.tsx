@@ -63,7 +63,13 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
                 product.coverImage ? (
                   <div className="mb-6 flex h-28 items-center justify-center rounded-xl bg-black/[0.03] p-5 sm:h-32">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={product.coverImage} alt={`${product.name} logo`} className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={product.coverImage}
+                      alt={`${product.name} logo`}
+                      loading="lazy"
+                      decoding="async"
+                      className="max-h-full max-w-full object-contain"
+                    />
                   </div>
                 ) : undefined
               }

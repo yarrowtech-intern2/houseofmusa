@@ -32,14 +32,28 @@ export function SiteNav() {
       setLogoOverDark(pathname === "/" && window.scrollY > window.innerHeight * 0.72);
     };
 
+    // Coalesced to one check per animation frame - this header is mounted on
+    // every route, so an uncoalesced scroll listener here runs on every
+    // native scroll tick site-wide, stacking with whatever else (Lenis, the
+    // home route's own scroll-driven camera) is already doing per-frame work.
+    let rafId = 0;
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateLogoTone();
+      });
+    };
+
     updateLogoTone();
     window.addEventListener("hausofmusa:nav-logo-tone", handleExternalLogoTone);
-    window.addEventListener("scroll", updateLogoTone, { passive: true });
-    window.addEventListener("resize", updateLogoTone);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("hausofmusa:nav-logo-tone", handleExternalLogoTone);
-      window.removeEventListener("scroll", updateLogoTone);
-      window.removeEventListener("resize", updateLogoTone);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [pathname]);
 
@@ -91,7 +105,7 @@ export function SiteNav() {
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={iconSrc} alt="" aria-hidden className="h-6 w-6 object-contain" />
+              <img src={iconSrc} alt="" aria-hidden loading="lazy" decoding="async" className="h-6 w-6 object-contain" />
               {label}
             </Link>
           ))}
@@ -152,6 +166,7 @@ function LogoHomeLink({
         <img
           src="/logo/logo-dark.png"
           alt="Haus of Musa"
+          decoding="async"
           className={cn("h-full w-full object-contain object-left transition-opacity duration-300", logoOverDark && "opacity-0")}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -159,6 +174,7 @@ function LogoHomeLink({
           src="/logo/logo-light.png"
           alt=""
           aria-hidden
+          decoding="async"
           className={cn(
             "absolute inset-0 h-full w-full object-contain object-left opacity-0 transition-opacity duration-300",
             logoOverDark && "opacity-100",

@@ -91,7 +91,13 @@ export function ProductDetailClient({ initialProduct }: { initialProduct: Produc
         >
           {product.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.coverImage} alt={product.name} className="h-full w-full object-cover" />
+            <img
+              src={product.coverImage}
+              alt={product.name}
+              decoding="async"
+              fetchPriority="high"
+              className="h-full w-full object-cover"
+            />
           ) : (
             <span className="font-display text-8xl font-semibold text-white/90">{product.name.charAt(0)}</span>
           )}

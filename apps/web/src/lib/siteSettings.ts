@@ -1,7 +1,7 @@
 import type { ContactDetails, HomepageContent, MeadowSceneSetting, SeoSettings, SiteSettings } from "@hausofmusa/types";
 import { getPublicSettings } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
-import { DEFAULT_MEADOW_SCENE_CONFIG } from "@/components/home/MeadowControls";
+import { DEFAULT_MEADOW_SCENE_CONFIG } from "@/lib/meadowSceneDefaults";
 
 export const defaultHomepageContent: HomepageContent = {
   heroTitle: "Beyond Engineering.",

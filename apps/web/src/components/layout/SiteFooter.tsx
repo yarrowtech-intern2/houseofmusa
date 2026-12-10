@@ -162,6 +162,8 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
           <img
             src={lightText ? "/logo/logo-light.png" : "/logo/logo-dark.png"}
             alt="Haus of Musa"
+            loading="lazy"
+            decoding="async"
             className="h-5 w-auto sm:h-6"
           />
           <p className={cn("mt-3 max-w-xs text-sm transition-colors duration-500", lightText ? "text-white/75" : "text-foreground/50")}>

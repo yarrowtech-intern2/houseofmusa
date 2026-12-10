@@ -147,7 +147,7 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
         className="relative z-10 flex w-full max-w-[min(34rem,calc(100vw-2rem))] flex-col items-center px-4 text-center"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo/logo-dark.png" alt="Haus of Musa" className="h-auto w-[min(7rem,27vw)]" />
+        <img src="/logo/logo-dark.png" alt="Haus of Musa" decoding="async" fetchPriority="high" className="h-auto w-[min(7rem,27vw)]" />
 
         <div className="relative mt-10 grid size-40 place-items-center sm:size-48" aria-hidden="true">
           <DotLottieReact

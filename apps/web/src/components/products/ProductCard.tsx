@@ -38,6 +38,8 @@ export function ProductCard({ product }: { product: Product }) {
             <img
               src={product.coverImage}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
