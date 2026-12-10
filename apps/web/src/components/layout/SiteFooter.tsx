@@ -54,7 +54,7 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
       gsap.set(el, { "--pool-x": "50%", "--pool-r": "0%" });
 
       gsap.to(el, {
-        "--pool-r": "150%",
+        "--pool-r": "160%",
         ease: "none",
         scrollTrigger: {
           trigger: el,
@@ -114,12 +114,36 @@ export function SiteFooter({ contactDetails }: { contactDetails?: ContactDetails
       style={
         hasNeonLight
           ? {
-              // The gradient itself never changes - only --pool-r (radius,
-              // scrubbed 0% to 150%) and --pool-x (impact X, set by
-              // NeonScrollLight) do, so the flood spreads from wherever the
-              // cord actually landed rather than a fixed point.
+              // `ellipse <rx> <ry>` (not `circle <r>`) on purpose: a circle's
+              // percentage size resolves against the box's diagonal
+              // (sqrt(w²+h²)/√2), which on a narrow-but-tall mobile footer
+              // is shorter than the height itself - so the flood's reach
+              // overshot the actual reveal by ~1.3x there, looking "fully
+              // flooded" while only the top sliver was even visible yet. An
+              // ellipse's percentages resolve against width/height
+              // independently, so --pool-r going 0% up tracks how much of
+              // the footer has scrolled into view, on any footer shape.
+              //
+              // It overshoots 100% (to 160%) on purpose, for a reason that
+              // isn't obvious from the numbers alone: an ellipse whose ry
+              // exactly equals the box height only touches the bottom edge
+              // dead-center - every other point along that edge (including
+              // both bottom corners) is strictly farther from the top-center
+              // origin than ry, so it's left outside and unflooded even at
+              // "100% done". 160% is the smallest round number that pulls
+              // the far corners back inside the gradient's *solid* 0-78%
+              // band (not just inside the ellipse's outer, already-fading
+              // edge) - below ~143% a corner is geometrically still outside
+              // the ellipse altogether; below ~160% it's inside but only in
+              // the fading rim, so it reads as a pale, not-quite-flooded
+              // streak rather than full color. The stops are fixed
+              // proportions *within* that sized ellipse - solid core, soft
+              // rim at the very edge - scaling uniformly as --pool-r grows,
+              // rather than needing their own offset math. --pool-x (impact
+              // X) is set by NeonScrollLight, so the flood spreads from
+              // wherever the cord actually landed rather than a fixed point.
               backgroundImage:
-                "radial-gradient(circle at var(--pool-x, 50%) 0%, #FF6F00 0%, #FF6F00 var(--pool-r, 0%), transparent calc(var(--pool-r, 0%) + 22%))",
+                "radial-gradient(ellipse var(--pool-r, 0%) var(--pool-r, 0%) at var(--pool-x, 50%) 0%, #FF6F00 0%, #FF6F00 78%, transparent 100%)",
             }
           : undefined
       }

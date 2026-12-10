@@ -87,7 +87,29 @@ export function useGalleryPose({
   reducedMotion: boolean;
   callbacks: GalleryPoseCallbacks;
 }) {
-  const { camera, gl } = useThree();
+  const { camera, gl, size } = useThree();
+
+  // The 32deg fov baked into ExperienceCanvas is a *vertical* fov tuned by
+  // eye for the desktop view, which sits near 16:9. On a narrow portrait
+  // phone screen, fixing the vertical fov leaves the horizontal fov far
+  // narrower than that 16:9 reference (horizontalFov = f(verticalFov,
+  // aspect), and aspect shrinks a lot in portrait) - everything reads as
+  // zoomed in because you simply see less of the room side-to-side. This
+  // keeps the *horizontal* framing constant across aspect ratios by solving
+  // for whatever vertical fov reproduces it instead.
+  useEffect(() => {
+    const perspectiveCamera = camera as THREE.PerspectiveCamera;
+    const aspect = size.width / size.height;
+    const REFERENCE_ASPECT = 16 / 9;
+    const REFERENCE_VERTICAL_FOV = 32;
+    const referenceHalfHorizontal = Math.atan(
+      Math.tan(THREE.MathUtils.degToRad(REFERENCE_VERTICAL_FOV) / 2) * REFERENCE_ASPECT,
+    );
+    const newHalfVertical = Math.atan(Math.tan(referenceHalfHorizontal) / aspect);
+    const newFov = THREE.MathUtils.radToDeg(newHalfVertical) * 2;
+    perspectiveCamera.fov = THREE.MathUtils.clamp(newFov, REFERENCE_VERTICAL_FOV, 78);
+    perspectiveCamera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
 
   const stateRef = useRef({
     mode: "intro-wait" as PoseMode,

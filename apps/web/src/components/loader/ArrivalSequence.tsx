@@ -158,8 +158,9 @@ export function ArrivalSequence({ sceneReady, onComplete }: { sceneReady: boolea
           />
         </div>
 
-        <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-primary-foreground sm:text-3xl">
-          {roundedProgress}
+        <div className="mt-2 flex items-start font-display font-semibold tabular-nums text-primary-foreground">
+          <span className="text-4xl sm:text-5xl">{roundedProgress}</span>
+          <span className="mt-0.5 text-xl sm:text-2xl">%</span>
         </div>
 
         <div className="mt-7 min-h-12">

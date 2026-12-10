@@ -21,6 +21,8 @@ export function ExpandableEntry({
   expanded,
   revealDelay = 0,
   className,
+  titleClassName,
+  media,
 }: {
   index: string;
   eyebrow?: string;
@@ -29,6 +31,8 @@ export function ExpandableEntry({
   expanded: ReactNode;
   revealDelay?: number;
   className?: string;
+  titleClassName?: string;
+  media?: ReactNode;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
@@ -63,11 +67,18 @@ export function ExpandableEntry({
         className,
       )}
     >
+      {media}
+
       <span className="text-5xl font-black leading-none text-black/10 sm:text-6xl">{index}</span>
 
       {eyebrow ? <p className="mt-6 truncate text-xs uppercase tracking-[0.25em] text-black/50">{eyebrow}</p> : null}
 
-      <h3 className="mt-3 line-clamp-2 break-words font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl">
+      <h3
+        className={cn(
+          "mt-3 line-clamp-2 break-words font-display text-2xl font-semibold tracking-tight text-black sm:text-3xl",
+          titleClassName,
+        )}
+      >
         {title}
       </h3>
 

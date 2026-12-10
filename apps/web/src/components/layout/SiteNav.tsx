@@ -44,7 +44,7 @@ export function SiteNav() {
   }, [pathname]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 pt-2 sm:items-start sm:px-10 sm:pt-4 lg:px-14">
+    <header className="fixed inset-x-0 top-3 z-50 flex items-center justify-between px-4 pt-2 sm:top-0 sm:items-start sm:px-10 sm:pt-4 lg:px-14">
       <LogoHomeLink logoOverDark={logoOverDark} pathname={pathname} routerPush={router.push} />
 
       <nav aria-label="Primary navigation" className="hidden items-center gap-2 sm:mt-6 sm:flex lg:mt-8">
@@ -69,9 +69,9 @@ export function SiteNav() {
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-primary shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 active:scale-95"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-primary shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-transform duration-300 active:scale-95"
         >
-          {mobileOpen ? <X className="h-5 w-5" strokeWidth={2.8} /> : <Menu className="h-5 w-5" strokeWidth={2.8} />}
+          {mobileOpen ? <X className="h-4 w-4" strokeWidth={2.8} /> : <Menu className="h-4 w-4" strokeWidth={2.8} />}
         </button>
 
         <div
@@ -146,7 +146,7 @@ function LogoHomeLink({
           return nextCount;
         });
       }}
-      className="relative block h-[2rem] w-[5.5rem] drop-shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:h-[2.5rem] sm:w-[7.25rem] lg:h-[2.875rem] lg:w-[8rem]"
+      className="relative block h-[1.65rem] w-[4.5rem] drop-shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:h-[2.5rem] sm:w-[7.25rem] lg:h-[2.875rem] lg:w-[8rem]"
     >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -197,7 +197,7 @@ function NavIconLink({
         // sm:hidden/hidden sm:flex), so this is the mobile-shrink/desktop-
         // restore pair for that one button - the pill icons (desktop-only)
         // are untouched.
-        inPill ? "h-10 w-10" : "h-10 w-10 sm:h-12 sm:w-12",
+        inPill ? "h-10 w-10" : "h-8 w-8 sm:h-12 sm:w-12",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -207,7 +207,7 @@ function NavIconLink({
         aria-hidden
         className={cn(
           "object-contain transition-transform duration-300 group-hover:scale-105",
-          inPill ? "h-6 w-6" : "h-5 w-5 sm:h-6 sm:w-6",
+          inPill ? "h-6 w-6" : "h-4 w-4 sm:h-6 sm:w-6",
         )}
       />
       <span

@@ -32,19 +32,56 @@ export function vGradientTexture(stops: Array<[number, string]>, w: number, h: n
   return tex;
 }
 
+// CircleGeometry uses planar (orthographic) UVs -- a vertex's uv is just its
+// (x, y) projected into the 0-1 square -- so horizontal bands painted here
+// read as straight, parallel floorboards across the circular room.
 export function floorTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 1024;
   const ctx = c.getContext("2d")!;
+
+  const plankTones = ["#7C4F2E", "#8A5A35", "#96643C", "#80532F", "#8F5F39", "#79502D"];
+  const plankHeight = 28;
+
+  for (let y = 0; y < 1024; y += plankHeight) {
+    ctx.fillStyle = plankTones[Math.floor(Math.random() * plankTones.length)];
+    ctx.fillRect(0, y, 1024, plankHeight);
+
+    ctx.strokeStyle = "rgba(40, 22, 10, 0.18)";
+    ctx.lineWidth = 0.6;
+    for (let i = 0; i < 3; i += 1) {
+      const gy = y + Math.random() * plankHeight;
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      for (let x = 32; x <= 1024; x += 32) {
+        ctx.lineTo(x, gy + (Math.random() - 0.5) * 2);
+      }
+      ctx.stroke();
+    }
+
+    // Seam between this plank row and the next, plus a staggered end-seam.
+    ctx.strokeStyle = "rgba(30, 16, 6, 0.4)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(1024, y);
+    const seamX = Math.random() * 1024;
+    ctx.moveTo(seamX, y);
+    ctx.lineTo(seamX, y + plankHeight);
+    ctx.stroke();
+  }
+
+  // Soft vignette, matching the room's original falloff toward the inner ring.
   const r0 = (512 * RIN) / R;
   const r1 = 512;
-  const g = ctx.createRadialGradient(512, 512, r0, 512, 512, r1);
-  g.addColorStop(0, "#EDD6B0");
-  g.addColorStop(0.55, "#F3E1C3");
-  g.addColorStop(1, "#EFDAB8");
-  ctx.fillStyle = g;
+  const vignette = ctx.createRadialGradient(512, 512, r0, 512, 512, r1);
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(0.6, "rgba(0,0,0,0.05)");
+  vignette.addColorStop(1, "rgba(20,10,4,0.3)");
+  ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, 1024, 1024);
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;

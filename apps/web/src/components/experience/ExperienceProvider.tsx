@@ -190,7 +190,11 @@ export function ExperienceProvider({
       {homeActive && <MeadowControls config={meadowConfig} onChange={setMeadowConfig} />}
 
       {galleryActive && (
-        <div className="fixed inset-0 -z-10">
+        // touch-none: without this, a mobile swipe-to-rotate drag on the
+        // canvas is read by the browser as a page-scroll/pull-to-refresh
+        // gesture first, fighting the pointermove-based rotation in
+        // useGalleryPose and making the room feel unresponsive to drag.
+        <div className="fixed inset-0 -z-10 touch-none overscroll-none">
           <ExperienceCanvas
             active={galleryActive}
             galleryActive={galleryActive}

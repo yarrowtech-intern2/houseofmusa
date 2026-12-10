@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "@/components/transitions/TransitionLink";
 import type { Product } from "@hausofmusa/types";
 import { listProducts } from "@hausofmusa/data";
 import { CAN_USE_API, getDb } from "@/lib/api";
@@ -9,6 +8,7 @@ import { CATEGORY_LABELS } from "@/lib/productCategories";
 import { EditorialHero } from "@/components/editorial/EditorialHero";
 import { HorizontalShowcase } from "@/components/editorial/HorizontalShowcase";
 import { ExpandableEntry } from "@/components/editorial/ExpandableEntry";
+import { CtaSection } from "@/components/editorial/CtaSection";
 import { NeonScrollLight } from "@/components/motion/NeonScrollLight";
 
 export function ProductsShowcase({ products }: { products: Product[] }) {
@@ -58,6 +58,15 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
               summary={product.tagline}
               revealDelay={Math.min(index * 0.06, 0.4)}
               className="relative z-10 w-[82vw] sm:w-[60vw] lg:w-[30rem]"
+              titleClassName="font-sans font-bold tracking-[-1px]"
+              media={
+                product.coverImage ? (
+                  <div className="mb-6 flex h-28 items-center justify-center rounded-xl bg-black/[0.03] p-5 sm:h-32">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={product.coverImage} alt={`${product.name} logo`} className="max-h-full max-w-full object-contain" />
+                  </div>
+                ) : undefined
+              }
               expanded={
                 <div className="flex flex-col gap-6">
                   <p className="text-sm text-black/70 sm:text-base">{product.description}</p>
@@ -104,17 +113,11 @@ export function ProductsShowcase({ products }: { products: Product[] }) {
         </HorizontalShowcase>
       )}
 
-      <section className="flex flex-col items-start gap-6 px-6 py-32 sm:px-12 lg:px-24">
-        <p className="max-w-xl text-2xl font-semibold tracking-tight text-black sm:text-3xl">
-          Have a system in mind that isn&rsquo;t on this list yet?
-        </p>
-        <Link
-          href="/contact"
-          className="text-sm font-medium uppercase tracking-[0.2em] text-black underline underline-offset-4"
-        >
-          Start a conversation
-        </Link>
-      </section>
+      <CtaSection
+        prompt={<>Have a system in mind that isn&rsquo;t on this list yet?</>}
+        linkHref="/contact"
+        linkLabel="Start a conversation"
+      />
     </main>
   );
 }
